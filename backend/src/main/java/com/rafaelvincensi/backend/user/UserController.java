@@ -33,7 +33,14 @@ public class UserController {
         var response = UserResponseDTO.fromEntity(updateUser);
 
         return ResponseEntity.ok(response);
+    }
 
+    @GetMapping("/{userId}")
+    public ResponseEntity<UserResponseDTO> findUserById(UUID userId){
+        User user = userService.findUserById(userId);
+        var response = UserResponseDTO.fromEntity(user);
+
+        return ResponseEntity.ok(response);
     }
 
 }
