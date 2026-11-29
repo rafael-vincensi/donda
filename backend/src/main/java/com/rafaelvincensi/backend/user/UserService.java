@@ -71,4 +71,8 @@ public class UserService {
        return userRepository.save(user);
     }
 
+    public User findUserByUsername(String username){
+        return userRepository.findUserByUsername(username)
+                .orElseThrow(() -> new NotFoundException("User not found!"));
+    }
 }
