@@ -81,4 +81,9 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("User not found!"));
     }
 
+    public User findUserById(UUID userId){
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found!"));
+    }
+
 }
