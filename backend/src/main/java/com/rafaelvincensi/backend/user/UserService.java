@@ -1,11 +1,14 @@
 package com.rafaelvincensi.backend.user;
 
 import com.rafaelvincensi.backend.exception.ConflictException;
+import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.user.dto.CreateUserRequestDTO;
+import com.rafaelvincensi.backend.user.dto.UpdateUserRequestDTO;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 public class UserService {
@@ -41,4 +44,31 @@ public class UserService {
 
         return userRepository.save(newUser);
     }
+
+    public User updateUserProfile(UpdateUserRequestDTO request, UUID userId){
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found!"));
+
+       if (request.username() != null && !request.username().isBlank()){
+           userRepository.findUserByUsername(request.username())
+                   .ifPresent(existingUser -> {
+                       if (!user.getId().equals(existingUser)){
+                           throw new ConflictException("Username already exists!");
+                       }
+                   });
+           user.setUsername(request.username());
+       }
+
+       if (request.name() != null && !request.name().isBlank()){
+           user.setUsername(request.name());
+       }
+
+       if (request.bio() != null && !request.bio().isBlank()){
+           user.setBio(request.bio());
+       }
+       user.setUpdatedAt(LocalDateTime.now());
+
+       return userRepository.save(user);
+    }
+
 }
