@@ -36,11 +36,18 @@ public class UserController {
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<UserResponseDTO> findUserById(UUID userId){
+    public ResponseEntity<UserResponseDTO> findUserById(@PathVariable UUID userId){
         User user = userService.findUserById(userId);
         var response = UserResponseDTO.fromEntity(user);
 
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/username/{username}")
+    public ResponseEntity<UserResponseDTO> findUserByUsername(@PathVariable String username){
+        User user = userService.findUserByUsername(username);
+        var response = UserResponseDTO.fromEntity(user);
+
+        return ResponseEntity.ok(response);
+    }
 }
