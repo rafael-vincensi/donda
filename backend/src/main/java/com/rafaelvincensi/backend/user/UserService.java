@@ -75,4 +75,10 @@ public class UserService {
         return userRepository.findUserByUsername(username)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
     }
+
+    public User findUserByEmail(String email){
+        return userRepository.findUserByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User not found!"));
+    }
+
 }
