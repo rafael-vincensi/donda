@@ -249,4 +249,21 @@ public class UserServiceTest {
         assertEquals("ye", userFound.getUsername());
         verify(userRepository, times(1)).findById(user.getId());
     }
+
+    @Test
+    @DisplayName("Should throw NotFoundException when user id not found")
+    void shouldThrowNotFoundExceptionWhenUserIdNotFound(){
+        UUID userId= UUID.randomUUID();
+
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> userService.findUserById(userId)
+        );
+
+        assertEquals("User not found!", exception.getMessage());
+
+        verify(userRepository, times(1)).findById(userId);
+    }
 }
