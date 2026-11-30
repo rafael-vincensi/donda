@@ -1,6 +1,7 @@
 package com.rafaelvincensi.backend.user;
 
 import com.rafaelvincensi.backend.exception.ConflictException;
+import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.user.dto.CreateUserRequestDTO;
 import com.rafaelvincensi.backend.user.dto.UpdateUserRequestDTO;
 import org.junit.jupiter.api.DisplayName;
@@ -118,6 +119,26 @@ public class UserServiceTest {
         verify(userRepository, times(1)).findById(user.getId());
         verify(userRepository, times(1)).findUserByUsername(request.username());
         verify(userRepository, times(1)).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw NotFoundException when user not found to update profile")
+    void shouldThrowNotFoundExceptionWhenUserNotFoundToFoundToUpdateUserProfile(){
+        UUID userId = UUID.randomUUID();
+
+        UpdateUserRequestDTO request = new UpdateUserRequestDTO("frank ocean", "OCTANE", null);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> userService.updateUserProfile(request, userId)
+        );
+
+        assertEquals("User not found!", exception.getMessage());
+
+        verify(userRepository, times(1)).findById(userId);
+        verify(userRepository, never()).save(any(User.class));
 
     }
 }
