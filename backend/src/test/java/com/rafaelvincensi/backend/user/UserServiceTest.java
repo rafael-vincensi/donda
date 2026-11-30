@@ -184,4 +184,21 @@ public class UserServiceTest {
         verify(userRepository, times(1)).findUserByUsername(user.getUsername());
     }
 
+    @Test
+    @DisplayName("Should throw NotFoundException when user username not found")
+    void shouldThrowNotFoundExceptionWhenUserNotFound() {
+        String username = "opium";
+
+        when(userRepository.findUserByUsername(username)).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> userService.findUserByUsername(username)
+        );
+
+        assertEquals("User not found!", exception.getMessage());
+
+        verify(userRepository, times(1)).findUserByUsername(username);
+    }
+
 }
