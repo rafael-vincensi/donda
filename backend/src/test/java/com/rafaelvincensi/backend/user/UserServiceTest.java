@@ -216,5 +216,21 @@ public class UserServiceTest {
         verify(userRepository, times(1)).findUserByEmail(user.getEmail());
     }
 
+    @Test
+    @DisplayName("Should throw NotFoundException when user email not found")
+    void shouldThrowNotFoundExceptionWhenUserEmailNotFound(){
+        String userEmail = "macmiller@gmail.com";
+
+        when(userRepository.findUserByEmail(userEmail)).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> userService.findUserByEmail(userEmail)
+        );
+
+        assertEquals("User not found!", exception.getMessage());
+
+        verify(userRepository, times(1)).findUserByEmail(userEmail);
+    }
 
 }
