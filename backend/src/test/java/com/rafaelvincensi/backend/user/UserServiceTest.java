@@ -139,6 +139,33 @@ public class UserServiceTest {
 
         verify(userRepository, times(1)).findById(userId);
         verify(userRepository, never()).save(any(User.class));
+    }
 
+    @Test
+    @DisplayName("Should throw ConflictException when username already exists to update user profile")
+    void shouldThrowConflictExceptionWhenUsernameAlreadyExistsToUpdateUserProfile(){
+        User user = new User();
+        user.setId(UUID.randomUUID());
+        user.setUsername("stevelacy");
+
+        User userUpdate = new User();
+        userUpdate.setId(UUID.randomUUID());
+        userUpdate.setUsername("childishgambino");
+
+        UpdateUserRequestDTO request = new UpdateUserRequestDTO("stevelacy", null, null);
+
+        when(userRepository.findById(userUpdate.getId())).thenReturn(Optional.of(userUpdate));
+        when(userRepository.findUserByUsername(request.username())).thenReturn(Optional.of(user));
+
+        ConflictException exception = assertThrows(
+                ConflictException.class,
+                () -> userService.updateUserProfile(request, userUpdate.getId())
+        );
+
+        assertEquals("Username already exists!", exception.getMessage());
+
+        verify(userRepository, times(1)).findById(userUpdate.getId());
+        verify(userRepository, times(1)).findUserByUsername(request.username());
+        verify(userRepository, never()).save(any(User.class));
     }
 }
