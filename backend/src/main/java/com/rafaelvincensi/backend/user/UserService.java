@@ -52,7 +52,7 @@ public class UserService {
        if (request.username() != null && !request.username().isBlank()){
            userRepository.findUserByUsername(request.username())
                    .ifPresent(existingUser -> {
-                       if (!user.getId().equals(existingUser)){
+                       if (!user.getId().equals(existingUser.getId())){
                            throw new ConflictException("Username already exists!");
                        }
                    });
@@ -60,7 +60,7 @@ public class UserService {
        }
 
        if (request.name() != null && !request.name().isBlank()){
-           user.setUsername(request.name());
+           user.setName(request.name());
        }
 
        if (request.bio() != null && !request.bio().isBlank()){
