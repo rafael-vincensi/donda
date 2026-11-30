@@ -2,6 +2,7 @@ package com.rafaelvincensi.backend.user;
 
 import com.rafaelvincensi.backend.exception.ConflictException;
 import com.rafaelvincensi.backend.user.dto.CreateUserRequestDTO;
+import com.rafaelvincensi.backend.user.dto.UpdateUserRequestDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -88,6 +89,35 @@ public class UserServiceTest {
         assertEquals("Username already exists!", exception.getMessage());
 
         verify(userRepository, times(1)).existsByUsername(request.username());
-        verify(userRepository, never()).save(any(User.class));z
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Update user profile successfully")
+    void updateUserProfileSuccessfully(){
+        User user = new User();
+        user.setId(UUID.randomUUID());
+        user.setUsername("ye");
+        user.setName("Rocky");
+        user.setBio("white ferrari");
+
+        UpdateUserRequestDTO request = new UpdateUserRequestDTO("donda", "ye", "bully");
+
+        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.findUserByUsername(request.username())).thenReturn(Optional.empty());
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User updatedUser = userService.updateUserProfile(request, user.getId());
+
+        assertNotNull(updatedUser);
+        assertEquals("donda", updatedUser.getUsername());
+        assertEquals("ye", updatedUser.getName());
+        assertNotNull("bully", updatedUser.getBio());
+        assertNotNull(updatedUser.getUpdatedAt());
+
+        verify(userRepository, times(1)).findById(user.getId());
+        verify(userRepository, times(1)).findUserByUsername(request.username());
+        verify(userRepository, times(1)).save(any(User.class));
+
     }
 }
