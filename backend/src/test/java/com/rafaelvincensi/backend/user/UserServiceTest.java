@@ -1,5 +1,6 @@
 package com.rafaelvincensi.backend.user;
 
+import com.rafaelvincensi.backend.exception.ConflictException;
 import com.rafaelvincensi.backend.user.dto.CreateUserRequestDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,8 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -31,7 +31,7 @@ public class UserServiceTest {
 
     @Test
     @DisplayName("Should create user successfully")
-    void shouldCreateUserSuccessfully(){
+    void shouldCreateUserSuccessfully() {
         CreateUserRequestDTO request = new CreateUserRequestDTO("rafinhagoat", "rafinha GOAT", "rafinhagoat@gmail.com", "rafinhagoat123");
 
         when(userRepository.existsByEmail(request.email())).thenReturn(false);
@@ -53,7 +53,41 @@ public class UserServiceTest {
         verify(userRepository, times(1)).existsByUsername(request.username());
         verify(passwordEncoder, times(1)).encode(request.password());
         verify(userRepository, times(1)).save(any(User.class));
+    }
 
+    @Test
+    @DisplayName("Should throw ConflictException when email already exists")
+    void shouldThrowConflictExceptionWhenEmailAlreadyExists(){
+    CreateUserRequestDTO request = new CreateUserRequestDTO("frank ocean", "blonded", "rafinhagoat@gmail.com", "pass");
 
+    when(userRepository.existsByEmail(request.email())).thenReturn(true);
+
+        ConflictException exception = assertThrows(
+                ConflictException.class,
+                () -> userService.createUser(request)
+        );
+
+        assertEquals("Email already exists!", exception.getMessage());
+
+        verify(userRepository, times(1)).existsByEmail(request.email());
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw ConflictException when username already exists")
+    void shouldThrowConflictExceptionWhenUsernameAlreadyExists(){
+        CreateUserRequestDTO request = new CreateUserRequestDTO("igor", "tyler, the creator", "feliciathegoat@gmail.com", "pass");
+
+        when(userRepository.existsByUsername(request.username())).thenReturn(true);
+
+        ConflictException exception = assertThrows(
+                ConflictException.class,
+                () -> userService.createUser(request)
+        );
+
+        assertEquals("Username already exists!", exception.getMessage());
+
+        verify(userRepository, times(1)).existsByUsername(request.username());
+        verify(userRepository, never()).save(any(User.class));z
     }
 }
