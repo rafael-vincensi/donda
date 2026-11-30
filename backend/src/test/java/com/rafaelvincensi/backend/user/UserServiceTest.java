@@ -94,7 +94,7 @@ public class UserServiceTest {
     }
 
     @Test
-    @DisplayName("Update user profile successfully")
+    @DisplayName("Should update user profile successfully")
     void updateUserProfileSuccessfully(){
         User user = new User();
         user.setId(UUID.randomUUID());
@@ -170,7 +170,7 @@ public class UserServiceTest {
     }
 
     @Test
-    @DisplayName("User found successfully")
+    @DisplayName("Should user found successfully")
     void userFoundSuccessfully() {
         User user = new User();
         user.setUsername("allofthelights");
@@ -200,5 +200,21 @@ public class UserServiceTest {
 
         verify(userRepository, times(1)).findUserByUsername(username);
     }
+
+    @Test
+    @DisplayName("Should find user by email successfully")
+    void shouldFindUserByEmailSuccessfully() {
+        User user = new User();
+        user.setEmail("ye@gmail.com");
+
+        when(userRepository.findUserByEmail(user.getEmail())).thenReturn(Optional.of(user));
+
+        User userFound = userService.findUserByEmail(user.getEmail());
+
+        assertNotNull(userFound);
+        assertEquals("ye@gmail.com", userFound.getEmail());
+        verify(userRepository, times(1)).findUserByEmail(user.getEmail());
+    }
+
 
 }
