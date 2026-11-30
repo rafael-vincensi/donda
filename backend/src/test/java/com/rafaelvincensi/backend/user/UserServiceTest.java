@@ -168,4 +168,20 @@ public class UserServiceTest {
         verify(userRepository, times(1)).findUserByUsername(request.username());
         verify(userRepository, never()).save(any(User.class));
     }
+
+    @Test
+    @DisplayName("User found successfully")
+    void userFoundSuccessfully() {
+        User user = new User();
+        user.setUsername("allofthelights");
+
+        when(userRepository.findUserByUsername(user.getUsername())).thenReturn(Optional.of(user));
+
+        User userFound = userService.findUserByUsername(user.getUsername());
+
+        assertNotNull(userFound);
+        assertEquals("allofthelights", userFound.getUsername());
+        verify(userRepository, times(1)).findUserByUsername(user.getUsername());
+    }
+
 }
