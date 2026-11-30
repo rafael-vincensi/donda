@@ -233,4 +233,20 @@ public class UserServiceTest {
         verify(userRepository, times(1)).findUserByEmail(userEmail);
     }
 
+    @Test
+    @DisplayName("Should find user by id successfully")
+    void shouldFindUserByIdSuccessfully(){
+        User user = new User();
+        user.setUsername("ye");
+        user.setId(UUID.randomUUID());
+
+        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+
+        User userFound = userService.findUserById(user.getId());
+
+        assertNotNull(userFound);
+        assertEquals(user.getId(), userFound.getId());
+        assertEquals("ye", userFound.getUsername());
+        verify(userRepository, times(1)).findById(user.getId());
+    }
 }
