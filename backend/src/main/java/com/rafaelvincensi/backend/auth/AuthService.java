@@ -1,10 +1,9 @@
-package com.rafaelvincensi.backend;
+package com.rafaelvincensi.backend.auth;
 
 import com.rafaelvincensi.backend.auth.dto.LoginRequestDTO;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.token.TokenService;
-import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

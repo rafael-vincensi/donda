@@ -19,14 +19,6 @@ public class UserController {
         this.userService = userService;
     }
 
-    @PostMapping
-    public ResponseEntity<UserResponseDTO> createUser(@RequestBody CreateUserRequestDTO request){
-        User newUser = userService.createUser(request);
-        var response = UserResponseDTO.fromEntity(newUser);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
-
     @PatchMapping("/{userId}")
     public ResponseEntity<UserResponseDTO> updateUserProfile(@RequestBody UpdateUserRequestDTO request, @PathVariable UUID userId){
         User updateUser = userService.updateUserProfile(request, userId);
