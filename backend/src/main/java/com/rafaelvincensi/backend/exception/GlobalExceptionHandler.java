@@ -1,7 +1,6 @@
 package com.rafaelvincensi.backend.exception;
 
 import com.rafaelvincensi.backend.exception.dto.ErrorDetails;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -12,12 +11,6 @@ import java.time.LocalDateTime;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
-
-    private final View error;
-
-    public GlobalExceptionHandler(View error) {
-        this.error = error;
-    }
 
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorDetails> handleConflictException(ConflictException ex){
@@ -31,5 +24,13 @@ public class GlobalExceptionHandler {
         var errorDetails = new ErrorDetails(HttpStatus.NOT_FOUND.value(), ex.getMessage(), LocalDateTime.now());
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorDetails);
+    }
+
+    @ExceptionHandler(TokenCreationException.class)
+    public ResponseEntity<ErrorDetails> handleTokenCreationException(TokenCreationException ex){
+        // log.error
+        var errorDetails = new ErrorDetails(HttpStatus.INTERNAL_SERVER_ERROR.value(), ex.getMessage(), LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorDetails);
     }
 }
