@@ -1,5 +1,7 @@
 package com.rafaelvincensi.backend.auth;
 
+import com.rafaelvincensi.backend.auth.dto.LoginRequestDTO;
+import com.rafaelvincensi.backend.auth.dto.LoginResponseDTO;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
 import com.rafaelvincensi.backend.user.dto.CreateUserRequestDTO;
@@ -29,5 +31,12 @@ public class AuthController {
         var response = UserResponseDTO.fromEntity(newUser);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO request){
+        LoginResponseDTO response = new LoginResponseDTO(authService.login(request));
+
+        return ResponseEntity.ok(response);
     }
 }
