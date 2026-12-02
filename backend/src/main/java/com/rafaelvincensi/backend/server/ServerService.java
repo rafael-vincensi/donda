@@ -1,5 +1,6 @@
 package com.rafaelvincensi.backend.server;
 
+import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
@@ -49,4 +50,10 @@ public class ServerService {
 
         return savedServer;
     }
+
+    public Server findById(UUID serverId){
+        return serverRepository.findById(serverId)
+                .orElseThrow(() -> new NotFoundException("User not found!"));
+    }
+
 }
