@@ -6,10 +6,16 @@ import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.rafaelvincensi.backend.exception.TokenCreationException;
 import com.rafaelvincensi.backend.user.User;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
+import java.util.HexFormat;
+import java.util.UUID;
 
 @Component
 public class TokenService {
@@ -54,6 +60,16 @@ public class TokenService {
                     .getSubject();
         } catch (JWTVerificationException ex){
             return "";
+        }
+    }
+
+    private String hashToken(String rawToken){
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hashBytes = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hashBytes);
+        } catch (NoSuchAlgorithmException e){
+            throw new IllegalStateException("SHA-256 algorithm not available.", e);
         }
     }
 }
