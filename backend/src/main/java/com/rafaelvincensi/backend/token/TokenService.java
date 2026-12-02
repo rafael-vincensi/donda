@@ -4,14 +4,17 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.rafaelvincensi.backend.exception.ExpiredTokenException;
+import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.TokenCreationException;
-import com.rafaelvincensi.backend.token.dto.CreatedRefreshTokenDTO;
+import com.rafaelvincensi.backend.exception.dto.InvalidRefreshTokenException;
 import com.rafaelvincensi.backend.user.User;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
+import java.security.InvalidAlgorithmParameterException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
@@ -91,5 +94,22 @@ public class TokenService {
 
         tokenRepository.save(token);
         return rawToken;
+    }
+
+    public RefreshToken verifyRefreshToken(String rawToken) {
+        String hash = hashToken(rawToken);
+
+        RefreshToken refreshToken = tokenRepository.findByTokenHash(hash)
+                .orElseThrow(() -> new InvalidRefreshTokenException("Token not found!"));
+
+        if (refreshToken.getRevokedAt() != null) {
+            throw new InvalidRefreshTokenException("Token has been revoked.");
+        }
+
+        if (refreshToken.getExpiresAt().isBefore(Instant.now())) {
+            throw new ExpiredTokenException("Please log in again.");
+        }
+
+        return refreshToken;
     }
 }
