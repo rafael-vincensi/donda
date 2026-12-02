@@ -5,6 +5,7 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.rafaelvincensi.backend.exception.TokenCreationException;
+import com.rafaelvincensi.backend.token.dto.CreatedRefreshTokenDTO;
 import com.rafaelvincensi.backend.user.User;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Value;
@@ -71,5 +72,24 @@ public class TokenService {
         } catch (NoSuchAlgorithmException e){
             throw new IllegalStateException("SHA-256 algorithm not available.", e);
         }
+    }
+
+    @Transactional
+    public String refreshToken(User user){
+        RefreshToken token = tokenRepository.findByUser(user)
+                .orElse(new RefreshToken());
+
+        String rawToken = UUID.randomUUID().toString();
+        String hashToken = hashToken(rawToken);
+        Instant now = Instant.now();
+
+        token.setUser(user);
+        token.setTokenHash(hashToken);
+        token.setRevokedAt(null);
+        token.setCreatedAt(now);
+        token.setExpiresAt(now.plusMillis(refreshExpirationTime));
+
+        tokenRepository.save(token);
+        return rawToken;
     }
 }
