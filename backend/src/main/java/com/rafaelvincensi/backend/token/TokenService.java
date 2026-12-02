@@ -39,7 +39,7 @@ public class TokenService {
         this.tokenRepository = tokenRepository;
     }
 
-    public String generateToken(User user){
+    public String generateToken(User user) {
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
 
@@ -53,7 +53,7 @@ public class TokenService {
         }
     }
 
-    public String validateToken(String token){
+    public String validateToken(String token) {
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
 
@@ -62,23 +62,23 @@ public class TokenService {
                     .build()
                     .verify(token)
                     .getSubject();
-        } catch (JWTVerificationException ex){
+        } catch (JWTVerificationException ex) {
             return "";
         }
     }
 
-    private String hashToken(String rawToken){
+    private String hashToken(String rawToken) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hashBytes = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(hashBytes);
-        } catch (NoSuchAlgorithmException e){
+        } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 algorithm not available.", e);
         }
     }
 
     @Transactional
-    public String refreshToken(User user){
+    public String refreshToken(User user) {
         RefreshToken token = tokenRepository.findByUser(user)
                 .orElse(new RefreshToken());
 
@@ -111,5 +111,17 @@ public class TokenService {
         }
 
         return refreshToken;
+    }
+
+    @Transactional
+    public void revokeRefreshToken(String rawToken) {
+        String hash = hashToken(rawToken);
+
+        tokenRepository.findByTokenHash(hash).ifPresent(token -> {
+            if (token.getRevokedAt() == null) {
+                token.setRevokedAt(Instant.now());
+                tokenRepository.save(token);
+            }
+        });
     }
 }
