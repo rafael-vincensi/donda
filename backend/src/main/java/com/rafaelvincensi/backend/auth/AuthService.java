@@ -2,7 +2,6 @@ package com.rafaelvincensi.backend.auth;
 
 import com.rafaelvincensi.backend.auth.dto.LoginRequestDTO;
 import com.rafaelvincensi.backend.auth.dto.LoginResponseDTO;
-import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.token.TokenService;
 import com.rafaelvincensi.backend.user.UserRepository;
@@ -22,11 +21,11 @@ public class AuthService {
         this.tokenService = tokenService;
     }
 
-    public LoginResponseDTO login(LoginRequestDTO request){
+    public LoginResponseDTO login(LoginRequestDTO request) {
         var user = userRepository.findUserByEmail(request.email())
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password."));
 
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())){
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new UnauthorizedException("Invalid email or password.");
         }
 

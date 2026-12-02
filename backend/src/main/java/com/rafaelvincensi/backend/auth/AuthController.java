@@ -17,9 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.sql.Ref;
-import java.util.Map;
-
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
@@ -35,7 +32,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponseDTO> createUser(@RequestBody CreateUserRequestDTO request){
+    public ResponseEntity<UserResponseDTO> createUser(@RequestBody CreateUserRequestDTO request) {
         User newUser = userService.createUser(request);
         var response = UserResponseDTO.fromEntity(newUser);
 
@@ -43,12 +40,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponseDTO> login(@RequestBody @Valid LoginRequestDTO request){
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody @Valid LoginRequestDTO request) {
         return ResponseEntity.ok(authService.login(request));
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<LoginResponseDTO> refreshToken(@RequestBody @Valid RefreshTokenRequestDTO request){
+    public ResponseEntity<LoginResponseDTO> refreshToken(@RequestBody @Valid RefreshTokenRequestDTO request) {
         RefreshToken rawToken = tokenService.verifyRefreshToken(request.refreshToken());
         User user = rawToken.getUser();
 
@@ -60,7 +57,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@RequestBody @Valid RefreshTokenRequestDTO request){
+    public ResponseEntity<Void> logout(@RequestBody @Valid RefreshTokenRequestDTO request) {
         tokenService.revokeRefreshToken(request.refreshToken());
 
         return ResponseEntity.noContent().build();

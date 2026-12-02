@@ -20,7 +20,7 @@ public class UserController {
     }
 
     @PatchMapping("/{userId}")
-    public ResponseEntity<UserResponseDTO> updateUserProfile(@RequestBody UpdateUserRequestDTO request, @PathVariable UUID userId){
+    public ResponseEntity<UserResponseDTO> updateUserProfile(@RequestBody UpdateUserRequestDTO request, @PathVariable UUID userId) {
         User updateUser = userService.updateUserProfile(request, userId);
         var response = UserResponseDTO.fromEntity(updateUser);
 
@@ -28,7 +28,7 @@ public class UserController {
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<UserResponseDTO> findUserById(@PathVariable UUID userId){
+    public ResponseEntity<UserResponseDTO> findUserById(@PathVariable UUID userId) {
         User user = userService.findUserById(userId);
         var response = UserResponseDTO.fromEntity(user);
 
@@ -36,7 +36,7 @@ public class UserController {
     }
 
     @GetMapping("/username/{username}")
-    public ResponseEntity<UserResponseDTO> findUserByUsername(@PathVariable String username){
+    public ResponseEntity<UserResponseDTO> findUserByUsername(@PathVariable String username) {
         User user = userService.findUserByUsername(username);
         var response = UserResponseDTO.fromEntity(user);
 

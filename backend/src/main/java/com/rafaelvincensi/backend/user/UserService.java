@@ -21,7 +21,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User createUser(CreateUserRequestDTO request){
+    public User createUser(CreateUserRequestDTO request) {
         var existsByEmail = userRepository.existsByEmail(request.email());
         var existsByUsername = userRepository.existsByUsername(request.username());
 
@@ -45,43 +45,43 @@ public class UserService {
         return userRepository.save(newUser);
     }
 
-    public User updateUserProfile(UpdateUserRequestDTO request, UUID userId){
+    public User updateUserProfile(UpdateUserRequestDTO request, UUID userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
 
-       if (request.username() != null && !request.username().isBlank()){
-           userRepository.findUserByUsername(request.username())
-                   .ifPresent(existingUser -> {
-                       if (!user.getId().equals(existingUser.getId())){
-                           throw new ConflictException("Username already exists!");
-                       }
-                   });
-           user.setUsername(request.username());
-       }
+        if (request.username() != null && !request.username().isBlank()) {
+            userRepository.findUserByUsername(request.username())
+                    .ifPresent(existingUser -> {
+                        if (!user.getId().equals(existingUser.getId())) {
+                            throw new ConflictException("Username already exists!");
+                        }
+                    });
+            user.setUsername(request.username());
+        }
 
-       if (request.name() != null && !request.name().isBlank()){
-           user.setName(request.name());
-       }
+        if (request.name() != null && !request.name().isBlank()) {
+            user.setName(request.name());
+        }
 
-       if (request.bio() != null && !request.bio().isBlank()){
-           user.setBio(request.bio());
-       }
-       user.setUpdatedAt(LocalDateTime.now());
+        if (request.bio() != null && !request.bio().isBlank()) {
+            user.setBio(request.bio());
+        }
+        user.setUpdatedAt(LocalDateTime.now());
 
-       return userRepository.save(user);
+        return userRepository.save(user);
     }
 
-    public User findUserByUsername(String username){
+    public User findUserByUsername(String username) {
         return userRepository.findUserByUsername(username)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
     }
 
-    public User findUserByEmail(String email){
+    public User findUserByEmail(String email) {
         return userRepository.findUserByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
     }
 
-    public User findUserById(UUID userId){
+    public User findUserById(UUID userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
     }

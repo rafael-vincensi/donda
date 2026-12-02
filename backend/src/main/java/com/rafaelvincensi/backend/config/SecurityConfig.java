@@ -33,7 +33,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login", "/auth/refresh").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login", "/auth/logout","/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/callback/google").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/google").permitAll()
                         .requestMatchers("/error").permitAll()
