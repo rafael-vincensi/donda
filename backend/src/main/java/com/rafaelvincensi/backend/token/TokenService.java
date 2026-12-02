@@ -5,7 +5,6 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.rafaelvincensi.backend.exception.ExpiredTokenException;
-import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.TokenCreationException;
 import com.rafaelvincensi.backend.exception.dto.InvalidRefreshTokenException;
 import com.rafaelvincensi.backend.user.User;
@@ -14,7 +13,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
-import java.security.InvalidAlgorithmParameterException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
