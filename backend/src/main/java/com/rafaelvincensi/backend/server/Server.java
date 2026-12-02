@@ -37,7 +37,7 @@ public class Server {
     private User owner;
 
     @Column(name = "max_members", nullable = false)
-    private int maxMembers;
+    private int maxMembers = 20;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
