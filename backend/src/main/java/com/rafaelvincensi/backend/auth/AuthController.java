@@ -43,10 +43,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO request){
-        LoginResponseDTO response = new LoginResponseDTO(authService.login(request));
-
-        return ResponseEntity.ok(response);
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody @Valid LoginRequestDTO request){
+        return ResponseEntity.ok(authService.login(request));
     }
 
     @PostMapping("/refresh")
