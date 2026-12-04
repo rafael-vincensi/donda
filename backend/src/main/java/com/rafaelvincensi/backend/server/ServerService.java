@@ -1,6 +1,8 @@
 package com.rafaelvincensi.backend.server;
 
+import com.rafaelvincensi.backend.exception.ConflictException;
 import com.rafaelvincensi.backend.exception.NotFoundException;
+import com.rafaelvincensi.backend.exception.ServerMaxCapacityException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
@@ -12,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.file.AccessDeniedException;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
@@ -80,5 +83,31 @@ public class ServerService {
     public Server findByInviteCode(String code){
         return serverRepository.findByInviteCode(code.trim().toUpperCase())
                 .orElseThrow(() -> new NotFoundException("Server not found!"));
+    }
+
+    @Transactional
+    public ServerMember joinServer(UUID userId, String code){
+        User user = userService.findUserById(userId);
+        Server server = findByInviteCode(code);
+
+        boolean inServer = serverMemberRepository.existsByServerIdAndUserId(server.getId(), userId);
+
+        if (inServer) {
+            throw new ConflictException("You are already a member of this server!");
+        }
+
+        long membersCount = serverMemberRepository.countByServerId(server.getId());
+
+        if (membersCount >= server.getMaxMembers()){
+            throw new ServerMaxCapacityException("Server has reached its maximum capacity of " + server.getMaxMembers() + " members!");
+        }
+
+        ServerMember membership = new ServerMember();
+        membership.setUser(user);
+        membership.setServer(server);
+        membership.setRole(ServerRole.MEMBER);
+        membership.setJoinedAt(Instant.now());
+
+        return serverMemberRepository.save(membership);
     }
 }
