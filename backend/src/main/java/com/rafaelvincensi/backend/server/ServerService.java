@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.file.AccessDeniedException;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -137,5 +138,15 @@ public class ServerService {
                 .orElseThrow(() -> new NotFoundException("User is not a member of this Server!"));
 
         serverMemberRepository.delete(targetMembership);
+    }
+
+    public List<ServerMember> listMembers(UUID serverId, UUID userId){
+        boolean inServer = serverMemberRepository.existsByServerIdAndUserId(serverId, userId);
+
+        if (!inServer){
+            throw new UnauthorizedException("You are not a member of this server!");
+        }
+
+        return serverMemberRepository.findAllByServerId(serverId);
     }
 }
