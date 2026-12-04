@@ -1,9 +1,6 @@
 package com.rafaelvincensi.backend.server;
 
-import com.rafaelvincensi.backend.exception.ConflictException;
-import com.rafaelvincensi.backend.exception.NotFoundException;
-import com.rafaelvincensi.backend.exception.ServerMaxCapacityException;
-import com.rafaelvincensi.backend.exception.UnauthorizedException;
+import com.rafaelvincensi.backend.exception.*;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
@@ -109,5 +106,17 @@ public class ServerService {
         membership.setJoinedAt(Instant.now());
 
         return serverMemberRepository.save(membership);
+    }
+
+    @Transactional
+    public void leaveServer(UUID serverId, UUID userId){
+        ServerMember membership = serverMemberRepository.findByServerIdAndUserId(serverId, userId)
+                        .orElseThrow(() -> new NotFoundException("You are not a member of this Server!"));
+
+        if (membership.getRole() == ServerRole.OWNER){
+            throw new OwnerCannotLeaveServerException("Server owner cannot leave the server. Delete it or transfer ownership first.");
+        }
+
+        serverMemberRepository.delete(membership);
     }
 }
