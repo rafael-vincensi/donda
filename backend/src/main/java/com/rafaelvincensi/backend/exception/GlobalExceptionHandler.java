@@ -12,6 +12,12 @@ import java.time.LocalDateTime;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+    private final View error;
+
+    public GlobalExceptionHandler(View error) {
+        this.error = error;
+    }
+
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorDetails> handleConflictException(ConflictException ex){
         var errorDetails = new ErrorDetails(HttpStatus.CONFLICT.value(), ex.getMessage(), LocalDateTime.now());
@@ -41,10 +47,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorDetails);
     }
 
-    @ExceptionHandler
+    @ExceptionHandler(ExpiredTokenException.class)
     public ResponseEntity<ErrorDetails> handleExpiredTokenException(ExpiredTokenException ex){
         var errorDetails = new ErrorDetails(HttpStatus.UNAUTHORIZED.value(), ex.getMessage(), LocalDateTime.now());
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorDetails);
+    }
+
+    @ExceptionHandler(ServerMaxCapacityException.class)
+    public ResponseEntity<ErrorDetails> handleServerCapacityException(ServerMaxCapacityException ex){
+        var errorDetails = new ErrorDetails(HttpStatus.BAD_REQUEST.value(), ex.getMessage(), LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDetails);
     }
 }
