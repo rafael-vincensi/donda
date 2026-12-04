@@ -1,12 +1,15 @@
 package com.rafaelvincensi.backend.server;
 
 import com.rafaelvincensi.backend.exception.NotFoundException;
+import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
+import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.file.AccessDeniedException;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -53,7 +56,23 @@ public class ServerService {
 
     public Server findById(UUID serverId){
         return serverRepository.findById(serverId)
-                .orElseThrow(() -> new NotFoundException("User not found!"));
+                .orElseThrow(() -> new NotFoundException("Server not found!"));
     }
 
+    @Transactional
+    public Server updateServer(UUID serverId, UUID userId, UpdateServerRequestDTO request) {
+        Server server = findById(serverId);
+
+        if (!userId.equals(server.getOwner().getId())) {
+            throw new UnauthorizedException("Only the server owner can perform this action!");
+        }
+
+        if (request.name() != null && !request.name().isBlank()) {
+            server.setName(request.name());
+        }
+
+        server.setUpdatedAt(Instant.now());
+
+        return serverRepository.save(server);
+    }
 }
