@@ -6,6 +6,7 @@ import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,5 +75,10 @@ public class ServerService {
         server.setUpdatedAt(Instant.now());
 
         return serverRepository.save(server);
+    }
+
+    public Server findByInviteCode(String code){
+        return serverRepository.findByInviteCode(code.trim().toUpperCase())
+                .orElseThrow(() -> new NotFoundException("Server not found!"));
     }
 }
