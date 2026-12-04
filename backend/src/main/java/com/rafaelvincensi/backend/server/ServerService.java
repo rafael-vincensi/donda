@@ -119,4 +119,23 @@ public class ServerService {
 
         serverMemberRepository.delete(membership);
     }
+
+    @Transactional
+    public void kickMember(UUID serverId, UUID ownerId, UUID targetUserId){
+        if (ownerId.equals(targetUserId)){
+            throw new OwnerCannotLeaveServerException("Server owner cannot kick themselves!");
+        }
+
+        ServerMember ownerMembership = serverMemberRepository.findByServerIdAndUserId(serverId, ownerId)
+                .orElseThrow(() -> new NotFoundException("You are not a member of this Server!"));
+
+        if (ownerMembership.getRole() != ServerRole.OWNER) {
+            throw new UnauthorizedException("Only the server owner can kick members!");
+        }
+
+        ServerMember targetMembership = serverMemberRepository.findByServerIdAndUserId(serverId, targetUserId)
+                .orElseThrow(() -> new NotFoundException("User is not a member of this Server!"));
+
+        serverMemberRepository.delete(targetMembership);
+    }
 }
