@@ -153,4 +153,15 @@ public class ServerService {
                 .toList();
     }
 
+    @Transactional
+    public void deleteServer(UUID serverId, UUID userId){
+        Server server = findById(serverId);
+
+        if (!userId.equals(server.getOwner().getId())) {
+            throw new UnauthorizedException("Only the server owner can perform this action!");
+        }
+
+        serverMemberRepository.deleteAllByServerId(serverId);
+        serverRepository.delete(server);
+    }
 }
