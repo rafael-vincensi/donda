@@ -13,5 +13,6 @@ public interface ServerMemberRepository extends JpaRepository<ServerMember, UUID
     long countByServerId(UUID serverId);
     List<ServerMember> findAllByUserId(UUID userId);
     List<ServerMember> findAllByServerId(UUID serverId);
+    void deleteAllByServerId(UUID serverId);
 }
 
