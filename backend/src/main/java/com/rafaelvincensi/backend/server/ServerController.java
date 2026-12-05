@@ -1,6 +1,7 @@
 package com.rafaelvincensi.backend.server;
 
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
+import com.rafaelvincensi.backend.server.dto.ServerMemberResponseDTO;
 import com.rafaelvincensi.backend.server.dto.ServerResponseDTO;
 import com.rafaelvincensi.backend.user.User;
 import jakarta.validation.Valid;
@@ -36,5 +37,13 @@ public class ServerController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/join/{inviteCode}")
+    public ResponseEntity<ServerMemberResponseDTO> joinServer(@AuthenticationPrincipal User user,
+                                                              @PathVariable String inviteCode){
+        ServerMember server = serverService.joinServer(user.getId(), inviteCode);
+        var response = ServerMemberResponseDTO.fromEntity(server);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
 
 }
