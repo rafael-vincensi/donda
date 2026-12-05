@@ -1,4 +1,4 @@
-package com.rafaelvincensi.backend.exception.dto;
+package com.rafaelvincensi.backend.exception;
 
 public class InvalidRefreshTokenException extends RuntimeException {
     public InvalidRefreshTokenException(String message) {

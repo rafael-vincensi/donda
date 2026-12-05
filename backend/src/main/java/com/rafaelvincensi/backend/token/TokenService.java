@@ -6,7 +6,7 @@ import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.rafaelvincensi.backend.exception.ExpiredTokenException;
 import com.rafaelvincensi.backend.exception.TokenCreationException;
-import com.rafaelvincensi.backend.exception.dto.InvalidRefreshTokenException;
+import com.rafaelvincensi.backend.exception.InvalidRefreshTokenException;
 import com.rafaelvincensi.backend.user.User;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
