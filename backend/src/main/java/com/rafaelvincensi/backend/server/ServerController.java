@@ -67,4 +67,14 @@ public class ServerController {
         return ResponseEntity.noContent().build();
     }
 
+    @DeleteMapping("/{serverId}/kick/{targetUserId}")
+    public ResponseEntity<Void> kickMember(@PathVariable UUID serverId,
+                                           @PathVariable UUID targetUserId,
+                                           @AuthenticationPrincipal User owner){
+
+        serverService.kickMember(serverId, owner.getId(), targetUserId);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
