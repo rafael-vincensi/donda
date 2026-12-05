@@ -89,5 +89,13 @@ public class ServerController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<List<ServerResponseDTO>> listServers(@AuthenticationPrincipal User user){
+        List<ServerResponseDTO> response = serverService.listServers(user.getId()).stream()
+                .map(ServerResponseDTO::fromEntity)
+                .toList();
+
+        return ResponseEntity.ok(response);
+    }
 
 }
