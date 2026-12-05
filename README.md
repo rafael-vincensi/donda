@@ -1,4 +1,4 @@
 <p align="center">
-    <img width="230" alt="donda" src="https://github.com/user-attachments/assets/d6e58ae9-70ca-4474-a6cc-77ca90bc312b" />
+    <img width="230" alt="donda" src="https://github.com/user-attachments/assets/5b0c2b6d-ec51-4757-b771-fc58f190471d" />
 </p>
 
