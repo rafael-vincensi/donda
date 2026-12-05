@@ -98,4 +98,12 @@ public class ServerController {
         return ResponseEntity.ok(response);
     }
 
+    @DeleteMapping("/{serverId}")
+    public ResponseEntity<Void> deleteServer(@PathVariable UUID serverId,
+                                             @AuthenticationPrincipal User user){
+        serverService.deleteServer(serverId, user.getId());
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
