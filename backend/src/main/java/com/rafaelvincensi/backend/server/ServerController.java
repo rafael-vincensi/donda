@@ -59,4 +59,12 @@ public class ServerController {
         return ResponseEntity.ok(response);
     }
 
+    @DeleteMapping("/{serverId}/leave")
+    public ResponseEntity<Void> leaveServer(@PathVariable UUID serverId,
+                                            @AuthenticationPrincipal User user){
+        serverService.leaveServer(serverId, user.getId());
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
