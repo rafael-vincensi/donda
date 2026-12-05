@@ -3,12 +3,15 @@ package com.rafaelvincensi.backend.server;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.ServerMemberResponseDTO;
 import com.rafaelvincensi.backend.server.dto.ServerResponseDTO;
+import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/server")
@@ -44,6 +47,16 @@ public class ServerController {
         var response = ServerMemberResponseDTO.fromEntity(server);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PatchMapping("/{serverId}")
+    public ResponseEntity<ServerResponseDTO> updateServer(@PathVariable UUID serverId,
+                                                          @AuthenticationPrincipal User user,
+                                                          @RequestBody @Valid UpdateServerRequestDTO request){
+        Server server = serverService.updateServer(serverId, user.getId(), request);
+        var response = ServerResponseDTO.fromEntity(server);
+
+        return ResponseEntity.ok(response);
     }
 
 }
