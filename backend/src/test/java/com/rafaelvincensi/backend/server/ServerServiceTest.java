@@ -2,6 +2,7 @@ package com.rafaelvincensi.backend.server;
 
 import com.rafaelvincensi.backend.exception.ConflictException;
 import com.rafaelvincensi.backend.exception.NotFoundException;
+import com.rafaelvincensi.backend.exception.ServerMaxCapacityException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
@@ -14,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.lang.invoke.SwitchPoint;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -269,5 +271,31 @@ public class ServerServiceTest {
         verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
         verify(serverMemberRepository, never()).save(any(ServerMember.class));
     }
+
+    @Test
+    @DisplayName("Should throw ServerMaxCapacityException when the server reaches max capacity")
+    void shouldThrowServerMaxCapacityExceptionWhenTheServerReachesMaxCapacity() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setInviteCode("YEYEYEYE");
+
+        when(userService.findUserById(user.getId())).thenReturn(user);
+        when(serverRepository.findByInviteCode(server.getInviteCode())).thenReturn(Optional.of(server));
+        when(serverMemberRepository.countByServerId(server.getId())).thenReturn(20L);
+
+        ServerMaxCapacityException exception = assertThrows(
+                ServerMaxCapacityException.class,
+                () -> serverService.joinServer(user.getId(), server.getInviteCode())
+        );
+
+        assertEquals("Server has reached its maximum capacity of " + server.getMaxMembers() + " members!", exception.getMessage());
+
+        verify(userService, times(1)).findUserById(user.getId());
+        verify(serverRepository, times(1)).findByInviteCode(server.getInviteCode());
+        verify(serverMemberRepository, times(1)).countByServerId(server.getId());
+    }
+
 }
 
