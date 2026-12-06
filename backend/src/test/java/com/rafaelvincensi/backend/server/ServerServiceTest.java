@@ -210,5 +210,37 @@ public class ServerServiceTest {
 
         verify(serverRepository, times(1)).findByInviteCode(server.getInviteCode());
     }
+
+    @Test
+    @DisplayName("Should join server successfully")
+    void shouldJoinServerSuccessfully() {
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setInviteCode("GTA6GTA6");
+
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        ServerMember membership = new ServerMember();
+        membership.setUser(user);
+        membership.setServer(server);
+        membership.setRole(ServerRole.MEMBER);
+
+        when(userService.findUserById(user.getId())).thenReturn(user);
+        when(serverRepository.findByInviteCode(server.getInviteCode())).thenReturn(Optional.of(server));
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(false);
+        when(serverMemberRepository.countByServerId(server.getId())).thenReturn(19L);
+        when(serverMemberRepository.save(any(ServerMember.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ServerMember result = serverService.joinServer(user.getId(), server.getInviteCode());
+
+        assertNotNull(result);
+        verify(userService, times(1)).findUserById(user.getId());
+        verify(serverRepository, times(1)).findByInviteCode(server.getInviteCode());
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(serverMemberRepository, times(1)).countByServerId(server.getId());
+        verify(serverMemberRepository, times(1)).save(any(ServerMember.class));
+    }
+
 }
 
