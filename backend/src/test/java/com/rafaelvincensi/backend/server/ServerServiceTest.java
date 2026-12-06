@@ -1,6 +1,7 @@
 package com.rafaelvincensi.backend.server;
 
 import com.rafaelvincensi.backend.exception.NotFoundException;
+import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.ServerMemberResponseDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
@@ -145,4 +146,36 @@ public class ServerServiceTest {
         verify(serverRepository, times(1)).findById(serverId);
         verify(serverRepository, times(1)).save(any(Server.class));
     }
+
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is not the server owner")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNotTheServerOwner() {
+        UUID serverId = UUID.randomUUID();
+
+        User owner = new User();
+        owner.setId(UUID.randomUUID());
+
+        User otherUser = new User();
+        otherUser.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(serverId);
+        server.setName("Flower Boy");
+        server.setOwner(owner);
+
+        UpdateServerRequestDTO request = new UpdateServerRequestDTO("CMIYGL");
+
+        when(serverRepository.findById(serverId)).thenReturn(Optional.of(server));
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> serverService.updateServer(serverId, otherUser.getId(), request)
+        );
+
+        assertEquals("Only the server owner can perform this action!", exception.getMessage());
+
+        verify(serverRepository, times(1)).findById(serverId);
+        verify(serverRepository, never()).save(any(Server.class));
+    }
+
 }
