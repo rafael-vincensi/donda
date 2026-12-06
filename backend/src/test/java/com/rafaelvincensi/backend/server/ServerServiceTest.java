@@ -366,6 +366,37 @@ public class ServerServiceTest {
         verify(serverMemberRepository, never()).delete(membership);
     }
 
+    @Test
+    @DisplayName("Should kick member successfully")
+    void shouldKickMemberSuccessfully() {
+        User owner = new User();
+        owner.setId(UUID.randomUUID());
+
+        User targetUser = new User();
+        targetUser.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        ServerMember ownerMembership = new ServerMember();
+        ownerMembership.setServer(server);
+        ownerMembership.setUser(owner);
+        ownerMembership.setRole(ServerRole.OWNER);
+
+        ServerMember targetMembership = new ServerMember();
+        targetMembership.setServer(server);
+        targetMembership.setUser(targetUser);
+        targetMembership.setRole(ServerRole.MEMBER);
+
+        when(serverMemberRepository.findByServerIdAndUserId(server.getId(), owner.getId())).thenReturn(Optional.of(ownerMembership));
+        when(serverMemberRepository.findByServerIdAndUserId(server.getId(), targetUser.getId())).thenReturn(Optional.of(targetMembership));
+
+        serverService.kickMember(server.getId(), owner.getId(), targetUser.getId());
+
+        verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), owner.getId());
+        verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), targetUser.getId());
+    }
+
 
 }
 
