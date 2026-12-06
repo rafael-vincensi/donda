@@ -1,5 +1,6 @@
 package com.rafaelvincensi.backend.server;
 
+import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
@@ -13,8 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -58,5 +58,28 @@ public class ServerSerciveTest {
         verify(serverRepository, times(1)).save(any(Server.class));
         verify(serverMemberRepository, times(1)).save(any(ServerMember.class));
     }
+
+    @Test
+    @DisplayName("Should throw NotFoundException when user not found")
+    void shouldThrowNotFoundExceptionWhenUserNotFound() {
+        UUID userId = UUID.randomUUID();
+
+        CreateServerRequestDTO request = new CreateServerRequestDTO("Channel Orange");
+
+        when(userService.findUserById(userId)).thenThrow(new NotFoundException("User not found!"));
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> serverService.createServer(request, userId)
+        );
+
+        assertEquals("User not found!", exception.getMessage());
+
+        verify(userService, times(1)).findUserById(userId);
+        verify(serverRepository, never()).save(any(Server.class));
+        verify(serverMemberRepository, never()).save(any(ServerMember.class));
+    }
+
+
 
 }
