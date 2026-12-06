@@ -11,8 +11,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.convert.DataSizeUnit;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -505,7 +505,33 @@ public class ServerServiceTest {
         verify(serverMemberRepository, never()).delete(any(ServerMember.class));
     }
 
+    @Test
+    @DisplayName("Should list server members successfull")
+    void shouldListServerMembersSuccessfully() {
 
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        ServerMember memberOne = new ServerMember();
+        ServerMember memberTwo = new ServerMember();
+
+        List<ServerMember> members = List.of(memberOne, memberTwo);
+
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(true);
+        when(serverMemberRepository.findAllByServerId(server.getId())).thenReturn(members);
+
+        List<ServerMember> result = serverService.listMembers(server.getId(), user.getId());
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals(members, result);
+
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(serverMemberRepository, times(1)).findAllByServerId(server.getId());
+    }
 
 }
 
