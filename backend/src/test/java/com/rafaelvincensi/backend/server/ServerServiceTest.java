@@ -3,7 +3,6 @@ package com.rafaelvincensi.backend.server;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
-import com.rafaelvincensi.backend.server.dto.ServerMemberResponseDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
@@ -192,4 +191,24 @@ public class ServerServiceTest {
         assertEquals("ASAPASAP", result.getInviteCode());
 
         verify(serverRepository, times(1)).findByInviteCode(server.getInviteCode());
-}}
+    }
+
+    @Test
+    @DisplayName("Should throw NotFoundException when server is not found with inviteCode")
+    void shouldThrowNotFoundExceptionWhenServerIsNotFoundWithInviteCode() {
+        Server server = new Server();
+        server.setInviteCode("RUSTRUST");
+
+        when(serverRepository.findByInviteCode(server.getInviteCode())).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> serverService.findByInviteCode(server.getInviteCode())
+        );
+
+        assertEquals("Server not found!", exception.getMessage());
+
+        verify(serverRepository, times(1)).findByInviteCode(server.getInviteCode());
+    }
+}
+
