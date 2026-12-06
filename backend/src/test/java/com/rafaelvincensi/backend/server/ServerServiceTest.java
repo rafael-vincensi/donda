@@ -178,4 +178,18 @@ public class ServerServiceTest {
         verify(serverRepository, never()).save(any(Server.class));
     }
 
-}
+    @Test
+    @DisplayName("Should find server by invite code successfully")
+    void shouldFindServerByInviteCodeSuccessfully() {
+        Server server = new Server();
+        server.setInviteCode("ASAPASAP");
+
+        when(serverRepository.findByInviteCode(server.getInviteCode())).thenReturn(Optional.of(server));
+
+        Server result = serverService.findByInviteCode(server.getInviteCode());
+
+        assertNotNull(result);
+        assertEquals("ASAPASAP", result.getInviteCode());
+
+        verify(serverRepository, times(1)).findByInviteCode(server.getInviteCode());
+}}
