@@ -321,5 +321,27 @@ public class ServerServiceTest {
         verify(serverMemberRepository, times(1)).delete(membership);
     }
 
+    @Test
+    @DisplayName("Should throw NotFoundException when user is not a member of server")
+    void shouldThrowNotFoundExceptionWhenUserIsNotAMemberOfServer() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        when(serverMemberRepository.findByServerIdAndUserId(server.getId(), user.getId())).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> serverService.leaveServer(server.getId(), user.getId())
+        );
+
+        assertEquals("You are not a member of this Server!", exception.getMessage());
+
+        verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), user.getId());
+    }
+
+
 }
 
