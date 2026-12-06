@@ -435,6 +435,7 @@ public class ServerServiceTest {
         assertEquals("You are not a member of this Server!", exception.getMessage());
 
         verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), user.getId());
+        verify(serverMemberRepository, never()).delete(any(ServerMember.class));
     }
 
     @Test
@@ -469,6 +470,42 @@ public class ServerServiceTest {
         assertEquals("Only the server owner can kick members!", exception.getMessage());
 
         verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), user.getId());
+        verify(serverMemberRepository, never()).delete(any(ServerMember.class));
     }
+
+    @Test
+    @DisplayName("Should throw NotFoundException when user try to kick someone who is not on the server")
+    void shouldThrowNotFoundExceptionWhenUserTryToKickSomeoneWhoIsNotOnTheServer() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        User target = new User();
+        target.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        ServerMember membership = new ServerMember();
+        membership.setServer(server);
+        membership.setUser(user);
+        membership.setRole(ServerRole.OWNER);
+
+        when(serverMemberRepository.findByServerIdAndUserId(server.getId(), user.getId())).thenReturn(Optional.of(membership));
+        when(serverMemberRepository.findByServerIdAndUserId(server.getId(), target.getId())).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> serverService.kickMember(server.getId(), user.getId(), target.getId())
+        );
+
+        assertEquals("User is not a member of this Server!", exception.getMessage());
+
+        verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), user.getId());
+        verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), target.getId());
+        verify(serverMemberRepository, never()).delete(any(ServerMember.class));
+    }
+
+
+
 }
 
