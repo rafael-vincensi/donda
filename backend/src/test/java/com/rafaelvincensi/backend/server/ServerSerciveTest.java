@@ -1,0 +1,62 @@
+package com.rafaelvincensi.backend.server;
+
+import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
+import com.rafaelvincensi.backend.user.User;
+import com.rafaelvincensi.backend.user.UserService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class ServerSerciveTest {
+
+    @Mock
+    private ServerRepository serverRepository;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private ServerMemberRepository serverMemberRepository;
+
+    @InjectMocks
+    private ServerService serverService;
+
+    @Test
+    @DisplayName("Should create server successfully")
+    void shouldCreateServerSuccessfully(){
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        CreateServerRequestDTO request = new CreateServerRequestDTO("30PRAUM");
+
+        when(userService.findUserById(user.getId())).thenReturn(user);
+        when(serverRepository.save(any(Server.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(serverMemberRepository.save(any(ServerMember.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Server createdServer = serverService.createServer(request, user.getId());
+
+        assertNotNull(createdServer);
+        assertEquals("30PRAUM", createdServer.getName());
+        assertEquals(user, createdServer.getOwner());
+        assertNotNull(createdServer.getInviteCode());
+        assertEquals(8, createdServer.getInviteCode().length());
+        assertNotNull(createdServer.getCreatedAt());
+
+        verify(userService, times(1)).findUserById(user.getId());
+        verify(serverRepository, times(1)).save(any(Server.class));
+        verify(serverMemberRepository, times(1)).save(any(ServerMember.class));
+    }
+
+}
