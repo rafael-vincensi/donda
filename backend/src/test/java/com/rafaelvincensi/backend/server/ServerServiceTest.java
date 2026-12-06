@@ -19,7 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class ServerSerciveTest {
+public class ServerServiceTest {
 
     @Mock
     private ServerRepository serverRepository;
@@ -97,6 +97,23 @@ public class ServerSerciveTest {
         assertEquals("SZACLOCK", result.getInviteCode());
 
         verify(serverRepository, times(1)).findById(server.getId());
+    }
+
+    @Test
+    @DisplayName("Should throw NotFoundException when server not found")
+    void shouldThrowNotFoundExceptionWhenServerNotFound(){
+        UUID serverId = UUID.randomUUID();
+
+        when(serverRepository.findById(serverId)).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> serverService.findById(serverId)
+        );
+
+        assertEquals("Server not found!", exception.getMessage());
+
+        verify(serverRepository, times(1)).findById(serverId);
     }
 
 
