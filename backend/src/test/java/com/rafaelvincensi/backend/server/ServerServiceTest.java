@@ -2,6 +2,8 @@ package com.rafaelvincensi.backend.server;
 
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
+import com.rafaelvincensi.backend.server.dto.ServerMemberResponseDTO;
+import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
 import org.junit.jupiter.api.DisplayName;
@@ -116,5 +118,31 @@ public class ServerServiceTest {
         verify(serverRepository, times(1)).findById(serverId);
     }
 
+    @Test
+    @DisplayName("Should update server successfully")
+    void shouldUpdateServerSuccessfully() {
+        UUID serverId = UUID.randomUUID();
 
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(serverId);
+        server.setName("YE");
+        server.setOwner(user);
+
+        UpdateServerRequestDTO request = new UpdateServerRequestDTO("BULLY");
+
+        when(serverRepository.findById(serverId)).thenReturn(Optional.of(server));
+        when(serverRepository.save(any(Server.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Server updatedServer = serverService.updateServer(serverId, user.getId(), request);
+
+        assertNotNull(updatedServer);
+        assertEquals("BULLY", updatedServer.getName());
+        assertNotNull(updatedServer.getUpdatedAt());
+
+        verify(serverRepository, times(1)).findById(serverId);
+        verify(serverRepository, times(1)).save(any(Server.class));
+    }
 }
