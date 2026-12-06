@@ -10,17 +10,22 @@ public record ServerResponseDTO (
     String name,
     String inviteCode,
     UUID ownerId,
+    long membersCount,
     int maxMembers,
     Instant createdAt
 ){
-    public static ServerResponseDTO fromEntity(Server server){
+    public static ServerResponseDTO fromEntity(Server server, long membersCount){
         return new ServerResponseDTO(
                 server.getId(),
                 server.getName(),
                 server.getInviteCode(),
                 server.getOwner().getId(),
+                membersCount,
                 server.getMaxMembers(),
                 server.getCreatedAt()
         );
+    }
+    public static ServerResponseDTO fromEntity(Server server) {
+        return fromEntity(server, 0L);
     }
 }
