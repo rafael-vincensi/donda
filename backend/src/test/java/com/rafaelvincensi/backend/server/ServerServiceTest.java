@@ -11,8 +11,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.convert.DataSizeUnit;
 
-import java.lang.invoke.SwitchPoint;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -397,6 +397,44 @@ public class ServerServiceTest {
         verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), targetUser.getId());
     }
 
+    @Test
+    @DisplayName("Should throw OwnerCannotLeaveServerException when the owner tries to kick himself")
+    void shouldThrowOwnerCannotLeaveServerExceptionWhenTheOwnerTriesToKickHimself() {
+        UUID serverId = UUID.randomUUID();
+        UUID ownerId = UUID.randomUUID();
 
+        OwnerCannotLeaveServerException exception = assertThrows(
+                OwnerCannotLeaveServerException.class,
+                () -> serverService.kickMember(serverId, ownerId, ownerId)
+        );
+
+        assertEquals("Server owner cannot kick themselves!", exception.getMessage());
+
+        verifyNoInteractions(serverMemberRepository);
+    }
+
+    @Test
+    @DisplayName("Should throw NotFoundException when user try to kick someone without being a member of the server")
+    void shouldThrowNotFoundExceptionWhenUserTryToKickSomeoneWithoutBeingAMemberOfTheServer() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        User targetUser = new User();
+        targetUser.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        when(serverMemberRepository.findByServerIdAndUserId(server.getId(), user.getId())).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> serverService.kickMember(server.getId(), user.getId(), targetUser.getId())
+        );
+
+        assertEquals("You are not a member of this Server!", exception.getMessage());
+
+        verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), user.getId());
+    }
 }
 
