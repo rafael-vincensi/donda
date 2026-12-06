@@ -1,5 +1,6 @@
 package com.rafaelvincensi.backend.server;
 
+import com.rafaelvincensi.backend.exception.ConflictException;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
@@ -242,5 +243,31 @@ public class ServerServiceTest {
         verify(serverMemberRepository, times(1)).save(any(ServerMember.class));
     }
 
+    @Test
+    @DisplayName("Should throw ConflictException when user is already a member of the server")
+    void shouldThrowConflictExceptionWhenUserIsAlreadyAMemberOfTheServer() {
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setInviteCode("GOATEDYE");
+
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        when(userService.findUserById(user.getId())).thenReturn(user);
+        when(serverRepository.findByInviteCode(server.getInviteCode())).thenReturn(Optional.of(server));
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(true);
+
+        ConflictException exception = assertThrows(
+                ConflictException.class,
+                () -> serverService.joinServer(user.getId(), server.getInviteCode())
+        );
+
+        assertEquals("You are already a member of this server!", exception.getMessage());
+
+        verify(userService, times(1)).findUserById(user.getId());
+        verify(serverRepository, times(1)).findByInviteCode(server.getInviteCode());
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(serverMemberRepository, never()).save(any(ServerMember.class));
+    }
 }
 
