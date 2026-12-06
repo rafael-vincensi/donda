@@ -285,6 +285,7 @@ public class ServerServiceTest {
         when(serverRepository.findByInviteCode(server.getInviteCode())).thenReturn(Optional.of(server));
         when(serverMemberRepository.countByServerId(server.getId())).thenReturn(20L);
 
+
         ServerMaxCapacityException exception = assertThrows(
                 ServerMaxCapacityException.class,
                 () -> serverService.joinServer(user.getId(), server.getInviteCode())
@@ -295,6 +296,29 @@ public class ServerServiceTest {
         verify(userService, times(1)).findUserById(user.getId());
         verify(serverRepository, times(1)).findByInviteCode(server.getInviteCode());
         verify(serverMemberRepository, times(1)).countByServerId(server.getId());
+        verify(serverMemberRepository, never()).save(any(ServerMember.class));
+    }
+
+    @Test
+    @DisplayName("Should leave server successfully")
+    void shouldLeaveServerSuccessfully() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        ServerMember membership = new ServerMember();
+        membership.setServer(server);
+        membership.setUser(user);
+        membership.setRole(ServerRole.MEMBER);
+
+        when(serverMemberRepository.findByServerIdAndUserId(server.getId(), user.getId())).thenReturn(Optional.of(membership));
+
+        serverService.leaveServer(server.getId(), user.getId());
+
+        verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), user.getId());
+        verify(serverMemberRepository, times(1)).delete(membership);
     }
 
 }
