@@ -436,5 +436,39 @@ public class ServerServiceTest {
 
         verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), user.getId());
     }
+
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user attempts to kick someone without being the server owner")
+    void shouldThrowUnauthorizedExceptionWhenUserAttemptsKickSomeoneWithoutBeingTheServerOwner() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        User target = new User();
+        target.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        ServerMember userMembership = new ServerMember();
+        userMembership.setServer(server);
+        userMembership.setUser(user);
+        userMembership.setRole(ServerRole.MEMBER);
+
+        ServerMember targetMembership = new ServerMember();
+        targetMembership.setUser(target);
+        targetMembership.setServer(server);
+        targetMembership.setRole(ServerRole.MEMBER);
+
+        when(serverMemberRepository.findByServerIdAndUserId(server.getId(), user.getId())).thenReturn(Optional.of(userMembership));
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> serverService.kickMember(server.getId(), user.getId(), target.getId())
+        );
+
+        assertEquals("Only the server owner can kick members!", exception.getMessage());
+
+        verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), user.getId());
+    }
 }
 
