@@ -80,6 +80,24 @@ public class ServerSerciveTest {
         verify(serverMemberRepository, never()).save(any(ServerMember.class));
     }
 
+    @Test
+    @DisplayName("Should find server by id successfully")
+    void shouldFindServerByIdSuccessfully(){
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setName("BLONDED");
+        server.setInviteCode("SZACLOCK");
+
+        when(serverRepository.findById(server.getId())).thenReturn(Optional.of(server));
+
+        Server result = serverService.findById(server.getId());
+
+        assertNotNull(result);
+        assertEquals("BLONDED", result.getName());
+        assertEquals("SZACLOCK", result.getInviteCode());
+
+        verify(serverRepository, times(1)).findById(server.getId());
+    }
 
 
 }
