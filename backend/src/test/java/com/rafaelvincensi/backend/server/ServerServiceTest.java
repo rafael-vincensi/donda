@@ -1,9 +1,6 @@
 package com.rafaelvincensi.backend.server;
 
-import com.rafaelvincensi.backend.exception.ConflictException;
-import com.rafaelvincensi.backend.exception.NotFoundException;
-import com.rafaelvincensi.backend.exception.ServerMaxCapacityException;
-import com.rafaelvincensi.backend.exception.UnauthorizedException;
+import com.rafaelvincensi.backend.exception.*;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
@@ -340,6 +337,33 @@ public class ServerServiceTest {
         assertEquals("You are not a member of this Server!", exception.getMessage());
 
         verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), user.getId());
+    }
+
+    @Test
+    @DisplayName("Should throw OwnerCannotLeaveServerException when the owner tries to leave the server")
+    void shouldThrowOwnerCannotLeaveServerExceptionWhenTheOwnerTriesToLeaveTheServer(){
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        ServerMember membership = new ServerMember();
+        membership.setUser(user);
+        membership.setServer(server);
+        membership.setRole(ServerRole.OWNER);
+
+        when(serverMemberRepository.findByServerIdAndUserId(server.getId(), user.getId())).thenReturn(Optional.of(membership));
+
+        OwnerCannotLeaveServerException exception = assertThrows(
+                OwnerCannotLeaveServerException.class,
+                () -> serverService.leaveServer(server.getId(), user.getId())
+        );
+
+        assertEquals("Server owner cannot leave the server. Delete it or transfer ownership first.", exception.getMessage());
+
+        verify(serverMemberRepository, times(1)).findByServerIdAndUserId(server.getId(), user.getId());
+        verify(serverMemberRepository, never()).delete(membership);
     }
 
 
