@@ -5,6 +5,7 @@ import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -583,6 +584,23 @@ public class ServerServiceTest {
         assertEquals(2, result.size());
         assertEquals("DONDA", result.get(0).getName());
         assertEquals("BLONDED", result.get(1).getName());
+
+        verify(serverMemberRepository, times(1)).findAllByUserId(user.getId());
+    }
+
+    @Test
+    @DisplayName("Should return empty list when user has no server memberships")
+    void shouldReturnEmptyListWhenUserHasNoServerMemberships() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        when(serverMemberRepository.findAllByUserId(user.getId())).thenReturn(List.of());
+
+        List<Server> result = serverService.listServers(user.getId());
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        assertEquals(0, result.size());
 
         verify(serverMemberRepository, times(1)).findAllByUserId(user.getId());
     }
