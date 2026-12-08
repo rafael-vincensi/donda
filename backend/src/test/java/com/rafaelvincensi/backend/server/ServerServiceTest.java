@@ -533,5 +533,26 @@ public class ServerServiceTest {
         verify(serverMemberRepository, times(1)).findAllByServerId(server.getId());
     }
 
+    @Test
+    @DisplayName("Should throw ForbiddenException when user is not a server member")
+    void shouldThrowForbiddenExceptionWhenUserIsNotAServerMember(){
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        UUID serverId = UUID.randomUUID();
+
+        when(serverMemberRepository.existsByServerIdAndUserId(serverId, user.getId())).thenReturn(false);
+
+        ForbiddenException exception = assertThrows(
+                ForbiddenException.class,
+                () -> serverService.listMembers(serverId, user.getId())
+        );
+
+        assertEquals("You are not a member of this server!", exception.getMessage());
+
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(serverId, user.getId());
+    }
+
+
 }
 
