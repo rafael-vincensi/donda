@@ -623,6 +623,34 @@ public class ServerServiceTest {
     verify(serverMemberRepository, times(1)).deleteAllByServerId(server.getId());
     verify(serverRepository, times(1)).delete(server);
     }
+
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is not the server owner to delete")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNotTheServerOwnerToDelete() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        User owner = new User();
+        owner.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(owner);
+
+        when(serverRepository.findById(server.getId())).thenReturn(Optional.of(server));
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> serverService.deleteServer(server.getId(), user.getId())
+        );
+
+        assertEquals("Only the server owner can perform this action!", exception.getMessage());
+
+        verify(serverRepository, times(1)).findById(server.getId());
+        verify(serverMemberRepository, never()).deleteAllByServerId(user.getId());
+        verify(serverRepository, never()).delete(server);
+    }
+
 }
 
 
