@@ -553,6 +553,39 @@ public class ServerServiceTest {
         verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(serverId, user.getId());
     }
 
+    @Test
+    @DisplayName("Should list servers successfully")
+    void shouldListServersSuccessfully(){
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server serverOne = new Server();
+        serverOne.setId(UUID.randomUUID());
+        serverOne.setName("DONDA");
+
+        Server serverTwo = new Server();
+        serverTwo.setId(UUID.randomUUID());
+        serverTwo.setName("BLONDED");
+
+        ServerMember membershipOne = new ServerMember();
+        membershipOne.setUser(user);
+        membershipOne.setServer(serverOne);
+
+        ServerMember membershipTwo = new ServerMember();
+        membershipTwo.setUser(user);
+        membershipTwo.setServer(serverTwo);
+
+        when(serverMemberRepository.findAllByUserId(user.getId())).thenReturn(List.of(membershipOne, membershipTwo));
+
+        List<Server> result = serverService.listServers(user.getId());
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("DONDA", result.get(0).getName());
+        assertEquals("BLONDED", result.get(1).getName());
+
+        verify(serverMemberRepository, times(1)).findAllByUserId(user.getId());
+    }
 
 }
 
