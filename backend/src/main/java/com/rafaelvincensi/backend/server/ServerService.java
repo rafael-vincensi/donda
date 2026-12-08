@@ -157,7 +157,12 @@ public class ServerService {
     public void deleteServer(UUID serverId, UUID userId){
         Server server = findById(serverId);
 
-        if (!userId.equals(server.getOwner().getId())) {
+        UUID ownerId = null;
+        if (server.getOwner() != null){
+            ownerId = server.getOwner().getId();
+        }
+
+        if (userId == null || ownerId == null || !userId.equals(ownerId)){
             throw new UnauthorizedException("Only the server owner can perform this action!");
         }
 
