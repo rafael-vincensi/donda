@@ -647,10 +647,32 @@ public class ServerServiceTest {
         assertEquals("Only the server owner can perform this action!", exception.getMessage());
 
         verify(serverRepository, times(1)).findById(server.getId());
-        verify(serverMemberRepository, never()).deleteAllByServerId(user.getId());
-        verify(serverRepository, never()).delete(server);
+        verify(serverMemberRepository, never()).deleteAllByServerId(any());
+        verify(serverRepository, never()).delete(any(Server.class));
     }
 
+    @Test
+    @DisplayName("Should throw UnauthorizedException when userId is null")
+    void shouldThrowUnauthorizedExceptionWhenUserIdIsNull() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        when(serverRepository.findById(server.getId())).thenReturn(Optional.of(server));
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> serverService.deleteServer(server.getId(), null)
+        );
+
+        assertEquals("Only the server owner can perform this action!", exception.getMessage());
+
+        verify(serverRepository, times(1)).findById(server.getId());
+        verify(serverMemberRepository, never()).deleteAllByServerId(server.getId());
+        verify(serverRepository, never()).delete(any(Server.class));
+    }
 }
 
 
