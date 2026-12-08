@@ -141,7 +141,7 @@ public class ServerService {
         boolean inServer = serverMemberRepository.existsByServerIdAndUserId(serverId, userId);
 
         if (!inServer){
-            throw new UnauthorizedException("You are not a member of this server!");
+            throw new ForbiddenException("You are not a member of this server!");
         }
 
         return serverMemberRepository.findAllByServerId(serverId);
