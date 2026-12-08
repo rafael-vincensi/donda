@@ -605,5 +605,24 @@ public class ServerServiceTest {
         verify(serverMemberRepository, times(1)).findAllByUserId(user.getId());
     }
 
+    @Test
+    @DisplayName("Should delete server successfully")
+    void shouldDeleteServerSuccessfully() {
+     User user = new User();
+     user.setId(UUID.randomUUID());
+
+     Server server = new Server();
+     server.setId(UUID.randomUUID());
+     server.setOwner(user);
+
+    when(serverRepository.findById(server.getId())).thenReturn(Optional.of(server));
+
+    serverService.deleteServer(server.getId(), user.getId());
+
+    verify(serverRepository, times(1)).findById(server.getId());
+    verify(serverMemberRepository, times(1)).deleteAllByServerId(server.getId());
+    verify(serverRepository, times(1)).delete(server);
+    }
 }
+
 
