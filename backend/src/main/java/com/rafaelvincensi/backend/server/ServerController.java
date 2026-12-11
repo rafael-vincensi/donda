@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/server")
+@RequestMapping("/servers")
 public class ServerController {
 
     private final ServerService serverService;

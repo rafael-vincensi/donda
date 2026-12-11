@@ -1,0 +1,33 @@
+package com.rafaelvincensi.backend.channel;
+
+import com.rafaelvincensi.backend.channel.dto.ChannelResponseDTO;
+import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
+import com.rafaelvincensi.backend.user.User;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/servers/{serverId}/channels")
+public class ChannelController {
+
+    private final ChannelService channelService;
+
+    public ChannelController(ChannelService channelService) {
+        this.channelService = channelService;
+    }
+
+    @PostMapping
+    public ResponseEntity<ChannelResponseDTO> createChannel(@RequestBody @Valid CreateChannelRequestDTO request,
+                                                            @AuthenticationPrincipal User user,
+                                                            @PathVariable UUID serverId){
+        Channel channel = channelService.createChannel(serverId, user.getId(), request);
+        var response = ChannelResponseDTO.fromEntity(channel);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+}
