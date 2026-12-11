@@ -4,11 +4,14 @@ import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
+import com.rafaelvincensi.backend.server.ServerMember;
+import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.server.ServerService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -16,10 +19,12 @@ public class ChannelService {
 
     private final ChannelRepository channelRepository;
     private final ServerService serverService;
+    private final ServerMemberRepository serverMemberRepository;
 
-    public ChannelService(ChannelRepository channelRepository, ServerService serverService) {
+    public ChannelService(ChannelRepository channelRepository, ServerService serverService, ServerMemberRepository serverMemberRepository) {
         this.channelRepository = channelRepository;
         this.serverService = serverService;
+        this.serverMemberRepository = serverMemberRepository;
     }
 
     @Transactional
@@ -42,5 +47,15 @@ public class ChannelService {
     public Channel findById(UUID channelId){
         return channelRepository.findById(channelId)
                 .orElseThrow(() -> new NotFoundException("Channel not found!"));
+    }
+
+    public List<Channel> listChannels(UUID serverId, UUID userId){
+        boolean isMember = serverMemberRepository.existsByServerIdAndUserId(serverId, userId);
+
+        if (!isMember) {
+            throw new UnauthorizedException("You are not a member of this server!");
+        }
+
+        return channelRepository.findAllByServerIdOrderByCreatedAtAsc(serverId);
     }
 }
