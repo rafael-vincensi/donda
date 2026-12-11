@@ -1,10 +1,10 @@
 package com.rafaelvincensi.backend.channel;
 
 import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
+import com.rafaelvincensi.backend.channel.dto.UpdateChannelRequestDTO;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
-import com.rafaelvincensi.backend.server.ServerMember;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.server.ServerService;
 import org.springframework.stereotype.Service;
@@ -36,7 +36,7 @@ public class ChannelService {
         }
 
         Channel channel = new Channel();
-        channel.setName(request.name());
+        channel.setName(request.name().trim());
         channel.setServer(server);
         channel.setType(request.type());
         channel.setCreatedAt(Instant.now());
@@ -57,5 +57,29 @@ public class ChannelService {
         }
 
         return channelRepository.findAllByServerIdOrderByCreatedAtAsc(serverId);
+    }
+
+    @Transactional
+    public Channel updateChannel(UUID channelId, UUID serverId, UUID userId, UpdateChannelRequestDTO request){
+        Server server = serverService.findById(serverId);
+
+        Channel channel = channelRepository.findById(channelId)
+                .orElseThrow(() -> new NotFoundException("Channel not found!"));
+
+        if (!serverId.equals(channel.getServer().getId())){
+            throw new NotFoundException("Channel not found in this server!");
+        }
+
+        if (!userId.equals(server.getOwner().getId())) {
+            throw new UnauthorizedException("Only the server owner can perform this action!");
+        }
+
+        if (request.name() != null && !request.name().isBlank()) {
+            channel.setName(request.name());
+        }
+
+        channel.setUpdatedAt(Instant.now());
+
+        return channelRepository.save(channel);
     }
 }
