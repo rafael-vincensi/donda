@@ -7,6 +7,7 @@ import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.server.ServerService;
+import com.rafaelvincensi.backend.user.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,5 +82,18 @@ public class ChannelService {
         channel.setUpdatedAt(Instant.now());
 
         return channelRepository.save(channel);
+    }
+
+    @Transactional
+    public void deleteChannel(UUID channelId, UUID userId){
+        Channel channel = findById(channelId);
+
+        Server server = channel.getServer();
+
+        if (!userId.equals(server.getOwner().getId())){
+            throw new UnauthorizedException("Only the server owner can perform this action!");
+        }
+
+        channelRepository.delete(channel);
     }
 }
