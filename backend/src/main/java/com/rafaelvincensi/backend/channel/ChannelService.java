@@ -1,6 +1,7 @@
 package com.rafaelvincensi.backend.channel;
 
 import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
+import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerService;
@@ -36,5 +37,10 @@ public class ChannelService {
         channel.setCreatedAt(Instant.now());
 
         return channelRepository.save(channel);
+    }
+
+    public Channel findById(UUID channelId){
+        return channelRepository.findById(channelId)
+                .orElseThrow(() -> new NotFoundException("Channel not found!"));
     }
 }
