@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -29,5 +30,15 @@ public class ChannelController {
         var response = ChannelResponseDTO.fromEntity(channel);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ChannelResponseDTO>> listChannels(@AuthenticationPrincipal User user, @PathVariable UUID serverId){
+        List<ChannelResponseDTO> response = channelService.listChannels(serverId, user.getId())
+                .stream()
+                .map(ChannelResponseDTO::fromEntity)
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 }
