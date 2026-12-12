@@ -1,5 +1,9 @@
 package com.rafaelvincensi.backend.server;
 
+import com.rafaelvincensi.backend.channel.Channel;
+import com.rafaelvincensi.backend.channel.ChannelRepository;
+import com.rafaelvincensi.backend.channel.ChannelService;
+import com.rafaelvincensi.backend.channel.ChannelType;
 import com.rafaelvincensi.backend.exception.*;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
@@ -18,11 +22,13 @@ public class ServerService {
     private final ServerRepository serverRepository;
     private final UserService userService;
     private final ServerMemberRepository serverMemberRepository;
+    private final ChannelRepository channelRepository;
 
-    public ServerService(ServerRepository serverRepository, UserService userService, ServerMemberRepository serverMemberRepository) {
+    public ServerService(ServerRepository serverRepository, UserService userService, ServerMemberRepository serverMemberRepository, ChannelRepository channelRepository) {
         this.serverRepository = serverRepository;
         this.userService = userService;
         this.serverMemberRepository = serverMemberRepository;
+        this.channelRepository = channelRepository;
     }
 
     @Transactional
@@ -47,8 +53,14 @@ public class ServerService {
         membership.setServer(savedServer);
         membership.setRole(ServerRole.OWNER);
         membership.setJoinedAt(Instant.now());
-
         serverMemberRepository.save(membership);
+
+        Channel channel = new Channel();
+        channel.setType(ChannelType.TEXT);
+        channel.setServer(savedServer);
+        channel.setName("geral");
+        channel.setCreatedAt(Instant.now());
+        channelRepository.save(channel);
 
         return savedServer;
     }
