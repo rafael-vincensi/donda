@@ -1,6 +1,7 @@
 package com.rafaelvincensi.backend.channel;
 
 import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
+import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerService;
@@ -130,4 +131,23 @@ public class ChannelServiceTest {
 
         verify(channelRepository, times(1)).findById(channel.getId());
     }
+
+    @Test
+    @DisplayName("Should throw NotFoundException when channel not found by id")
+    void shouldThrowNotFoundExceptionWhenChannelNotFoundById() {
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+
+        when(channelRepository.findById(channel.getId())).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> channelService.findById(channel.getId())
+        );
+
+        assertEquals("Channel not found!", exception.getMessage());
+        verify(channelRepository, times(1)).findById(channel.getId());
+    }
+
+
 }
