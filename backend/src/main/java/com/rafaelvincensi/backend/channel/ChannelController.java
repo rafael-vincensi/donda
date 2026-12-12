@@ -2,6 +2,7 @@ package com.rafaelvincensi.backend.channel;
 
 import com.rafaelvincensi.backend.channel.dto.ChannelResponseDTO;
 import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
+import com.rafaelvincensi.backend.channel.dto.UpdateChannelRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -38,6 +39,17 @@ public class ChannelController {
                 .stream()
                 .map(ChannelResponseDTO::fromEntity)
                 .toList();
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{channelId}")
+    public ResponseEntity<ChannelResponseDTO> updateChannel(@PathVariable UUID channelId,
+                                                            @PathVariable UUID serverId,
+                                                            @AuthenticationPrincipal User user,
+                                                            @RequestBody UpdateChannelRequestDTO request) {
+        Channel channel = channelService.updateChannel(channelId, serverId, user.getId(), request);
+        var response = ChannelResponseDTO.fromEntity(channel);
 
         return ResponseEntity.ok(response);
     }
