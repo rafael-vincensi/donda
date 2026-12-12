@@ -31,8 +31,12 @@ public class ChannelService {
     @Transactional
     public Channel createChannel(UUID serverId, UUID userId, CreateChannelRequestDTO request){
         Server server = serverService.findById(serverId);
+        UUID ownerId = null;
+        if (server.getOwner() != null){
+            ownerId = server.getOwner().getId();
+        }
 
-        if (!userId.equals(server.getOwner().getId())){
+        if (userId == null || ownerId == null || !userId.equals(ownerId)){
             throw new UnauthorizedException("Only the server owner can perform this action");
         }
 
