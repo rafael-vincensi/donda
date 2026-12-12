@@ -58,7 +58,7 @@ public class ChannelServiceTest {
     }
 
     @Test
-    @DisplayName("Should throw UnauthorizedException when user is not owner server")
+    @DisplayName("Should throw UnauthorizedException when user is not owner server to create channel")
     void shouldThrowUnauthorizedExceptionWhenUserIsNotOwnerServer(){
         User randomUser = new User();
         randomUser.setId(UUID.randomUUID());
@@ -77,6 +77,27 @@ public class ChannelServiceTest {
         UnauthorizedException exception = assertThrows(
                 UnauthorizedException.class,
                 () -> channelService.createChannel(server.getId(), randomUser.getId(), request)
+        );
+
+        assertEquals("Only the server owner can perform this action", exception.getMessage());
+
+        verify(serverService, times(1)).findById(server.getId());
+        verify(channelRepository, never()).save(any(Channel.class));
+    }
+
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is null to create channel")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNull(){
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        CreateChannelRequestDTO request = new CreateChannelRequestDTO("OCTANE", ChannelType.VOICE);
+
+        when(serverService.findById(server.getId())).thenReturn(server);
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> channelService.createChannel(server.getId(), null, request)
         );
 
         assertEquals("Only the server owner can perform this action", exception.getMessage());
