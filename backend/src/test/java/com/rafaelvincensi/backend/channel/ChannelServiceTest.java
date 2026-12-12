@@ -4,6 +4,7 @@ import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
+import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.server.ServerService;
 import com.rafaelvincensi.backend.user.User;
 import org.junit.jupiter.api.DisplayName;
@@ -13,6 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,6 +30,9 @@ public class ChannelServiceTest {
 
     @Mock
     private ChannelRepository channelRepository;
+
+    @Mock
+    private ServerMemberRepository serverMemberRepository;
 
     @InjectMocks
     private ChannelService channelService;
@@ -149,5 +154,37 @@ public class ChannelServiceTest {
         verify(channelRepository, times(1)).findById(channel.getId());
     }
 
+    @Test
+    @DisplayName("Should list channels successfully")
+    void shouldListChannelsSuccessfully() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        Channel channelOne = new Channel();
+        channelOne.setId(UUID.randomUUID());
+        channelOne.setName("Geral");
+
+        Channel channelTwo = new Channel();
+        channelTwo.setId(UUID.randomUUID());
+        channelTwo.setName("MHW");
+
+        List<Channel> channelList = List.of(channelOne, channelTwo);
+
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(true);
+        when(channelRepository.findAllByServerIdOrderByCreatedAtAsc(server.getId())).thenReturn(channelList);
+
+        List<Channel> result = channelService.listChannels(server.getId(), user.getId());
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("Geral", result.getFirst().getName());
+        assertEquals("MHW", result.getLast().getName());
+
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(channelRepository, times(1)).findAllByServerIdOrderByCreatedAtAsc(server.getId());
+    }
 
 }
