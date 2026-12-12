@@ -12,4 +12,5 @@ public interface ChannelRepository extends JpaRepository<Channel, UUID> {
     List<Channel> findAllByServerId(UUID serverId);
     List<Channel> findAllByServerIdOrderByCreatedAtAsc(UUID serverId);
     void deleteAllByServerId(UUID serverId);
+    long countByServerId(UUID serverId);
 }
