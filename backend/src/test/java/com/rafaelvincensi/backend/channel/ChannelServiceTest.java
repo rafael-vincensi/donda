@@ -1,6 +1,7 @@
 package com.rafaelvincensi.backend.channel;
 
 import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
+import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerService;
 import com.rafaelvincensi.backend.user.User;
@@ -13,8 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -57,4 +57,31 @@ public class ChannelServiceTest {
         verify(channelRepository, times(1)).save(any(Channel.class));
     }
 
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is not owner server")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNotOwnerServer(){
+        User randomUser = new User();
+        randomUser.setId(UUID.randomUUID());
+
+        User owner = new User();
+        owner.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(owner);
+
+        CreateChannelRequestDTO request = new CreateChannelRequestDTO("CHAT GERAL", ChannelType.TEXT);
+
+        when(serverService.findById(server.getId())).thenReturn(server);
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> channelService.createChannel(server.getId(), randomUser.getId(), request)
+        );
+
+        assertEquals("Only the server owner can perform this action", exception.getMessage());
+
+        verify(serverService, times(1)).findById(server.getId());
+        verify(channelRepository, never()).save(any(Channel.class));
+    }
 }
