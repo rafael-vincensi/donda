@@ -53,4 +53,12 @@ public class ChannelController {
 
         return ResponseEntity.ok(response);
     }
+
+    @DeleteMapping("/{channelId}")
+    public ResponseEntity<Void> deleteChannel(@PathVariable UUID serverId, @PathVariable UUID channelId, @AuthenticationPrincipal User user){
+
+        channelService.deleteChannel(channelId, user.getId());
+
+        return ResponseEntity.noContent().build();
+    }
 }
