@@ -2,13 +2,13 @@ package com.rafaelvincensi.backend.channel;
 
 import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
 import com.rafaelvincensi.backend.channel.dto.UpdateChannelRequestDTO;
+import com.rafaelvincensi.backend.exception.MinimumChannelsException;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.server.ServerService;
 import com.rafaelvincensi.backend.user.User;
-import org.checkerframework.checker.units.qual.C;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -430,4 +430,32 @@ public class ChannelServiceTest {
         verify(channelRepository, never()).delete(channel);
     }
 
+    @Test
+    @DisplayName("Should throw MinimumChannelsException when server has only 1 channel")
+    void shouldThrowMinimumChannelsExceptionWhenServerHasOnlyOneChannel() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(user);
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        when(channelRepository.findById(channel.getId())).thenReturn(Optional.of(channel));
+        when(channelRepository.countByServerId(server.getId())).thenReturn(1L);
+
+        MinimumChannelsException exception = assertThrows(
+                MinimumChannelsException.class,
+                () -> channelService.deleteChannel(server.getId(), channel.getId(), user.getId())
+        );
+
+        assertEquals("A server must have at least one channel!", exception.getMessage());
+
+        verify(channelRepository, times(1)).findById(channel.getId());
+        verify(channelRepository, times(1)).countByServerId(server.getId());
+        verify(channelRepository, never()).delete(channel);
+    }
 }
