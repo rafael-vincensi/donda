@@ -242,4 +242,36 @@ public class ChannelServiceTest {
         verify(channelRepository, times(1)).save(any(Channel.class));
     }
 
+    @Test
+    @DisplayName("Should throw NotFoundException when channel not found to update")
+    void shouldThrowNotFoundExceptionWhenChannelNotFoundToUpdate() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(user);
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        UpdateChannelRequestDTO request = new UpdateChannelRequestDTO("NITROUS");
+
+        when(serverService.findById(server.getId())).thenReturn(server);
+        when(channelRepository.findById(channel.getId())).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> channelService.updateChannel(channel.getId(), server.getId(), user.getId(), request)
+        );
+
+        assertEquals("Channel not found!", exception.getMessage());
+
+        verify(serverService, times(1)).findById(server.getId());
+        verify(channelRepository, times(1)).findById(channel.getId());
+        verify(channelRepository, never()).save(any(Channel.class));
+
+    }
+
 }
