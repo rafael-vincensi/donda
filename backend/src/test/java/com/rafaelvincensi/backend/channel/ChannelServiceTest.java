@@ -397,4 +397,37 @@ public class ChannelServiceTest {
         verify(channelRepository, times(1)).countByServerId(server.getId());
         verify(channelRepository, never()).delete(any(Channel.class));
     }
+
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is not the server owner to delete")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNotTheServerOwnerToDelete() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        User owner = new User();
+        owner.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(owner);
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        when(channelRepository.findById(channel.getId())).thenReturn(Optional.of(channel));
+        when(channelRepository.countByServerId(server.getId())).thenReturn(9L);
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> channelService.deleteChannel(server.getId(), channel.getId(), user.getId())
+        );
+
+        assertEquals("Only the server owner can perform this action!", exception.getMessage());
+
+        verify(channelRepository, times(1)).findById(channel.getId());
+        verify(channelRepository, times(1)).countByServerId(server.getId());
+        verify(channelRepository, never()).delete(channel);
+    }
+
 }
