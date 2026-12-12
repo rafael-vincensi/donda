@@ -8,6 +8,7 @@ import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.server.ServerService;
 import com.rafaelvincensi.backend.user.User;
+import org.checkerframework.checker.units.qual.C;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -362,5 +363,38 @@ public class ChannelServiceTest {
 
         verify(channelRepository, times(1)).findById(channel.getId());
         verify(channelRepository, times(1)).countByServerId(server.getId());
+        verify(channelRepository, times(1)).delete(channel);
+    }
+
+    @Test
+    @DisplayName("Should throw NotFoundException when channel not found to delete")
+    void shouldThrowNotFoundExceptionWhenChannelNotFoundToDelete() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(user);
+
+        Server otherServer = new Server();
+        otherServer.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(otherServer);
+
+        when(channelRepository.findById(channel.getId())).thenReturn(Optional.of(channel));
+        when(channelRepository.countByServerId(server.getId())).thenReturn(6L);
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> channelService.deleteChannel(server.getId(), channel.getId(), user.getId())
+        );
+
+        assertEquals("Channel not found in this server!", exception.getMessage());
+
+        verify(channelRepository, times(1)).findById(channel.getId());
+        verify(channelRepository, times(1)).countByServerId(server.getId());
+        verify(channelRepository, never()).delete(any(Channel.class));
     }
 }

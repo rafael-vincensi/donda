@@ -95,7 +95,6 @@ public class ChannelService {
         Server server = channel.getServer();
         long countChannel = channelRepository.countByServerId(serverId);
 
-
         if (!serverId.equals(server.getId())){
             throw new NotFoundException("Channel not found in this server!");
         }
