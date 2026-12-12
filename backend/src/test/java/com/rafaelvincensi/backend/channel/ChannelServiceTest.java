@@ -340,4 +340,27 @@ public class ChannelServiceTest {
         verify(channelRepository, times(1)).findById(channel.getId());
         verify(channelRepository, never()).save(any(Channel.class));
     }
+
+    @Test
+    @DisplayName("Should delete channel successfully")
+    void shouldDeleteChannelSuccessfully() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(user);
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        when(channelRepository.findById(channel.getId())).thenReturn(Optional.of(channel));
+        when(channelRepository.countByServerId(server.getId())).thenReturn(4L);
+
+        channelService.deleteChannel(server.getId(), channel.getId(), user.getId());
+
+        verify(channelRepository, times(1)).findById(channel.getId());
+        verify(channelRepository, times(1)).countByServerId(server.getId());
+    }
 }
