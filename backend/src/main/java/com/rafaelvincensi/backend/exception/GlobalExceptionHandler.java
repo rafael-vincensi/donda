@@ -74,4 +74,11 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorDetails);
     }
+
+    @ExceptionHandler(MinimumChannelsException.class)
+    public ResponseEntity<ErrorDetails> handleMinimumChannelsException(MinimumChannelsException ex){
+        var errorDetails = new ErrorDetails(HttpStatus.BAD_REQUEST.value(), ex.getMessage(), LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDetails);
+    }
 }
