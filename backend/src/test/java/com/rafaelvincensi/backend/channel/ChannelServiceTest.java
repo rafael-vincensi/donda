@@ -1,6 +1,7 @@
 package com.rafaelvincensi.backend.channel;
 
 import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
+import com.rafaelvincensi.backend.channel.dto.UpdateChannelRequestDTO;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
@@ -208,5 +209,37 @@ public class ChannelServiceTest {
         verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
     }
 
+    @Test
+    @DisplayName("Should update channel successfully")
+    void shouldUpdateChannelSuccessfully() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(user);
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setName("OPIUM");
+        channel.setServer(server);
+
+        UpdateChannelRequestDTO request = new UpdateChannelRequestDTO("BULLY - 1");
+
+        when(serverService.findById(server.getId())).thenReturn(server);
+        when(channelRepository.findById(channel.getId())).thenReturn(Optional.of(channel));
+        when(channelRepository.save(any(Channel.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Channel result = channelService.updateChannel(channel.getId(), server.getId(), user.getId(), request);
+
+        assertNotNull(result);
+        assertEquals("BULLY - 1", result.getName());
+        assertEquals(server, result.getServer());
+        assertNotNull(result.getUpdatedAt());
+
+        verify(serverService, times(1)).findById(server.getId());
+        verify(channelRepository, times(1)).findById(channel.getId());
+        verify(channelRepository, times(1)).save(any(Channel.class));
+    }
 
 }
