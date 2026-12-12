@@ -31,6 +31,7 @@ public class ChannelService {
     @Transactional
     public Channel createChannel(UUID serverId, UUID userId, CreateChannelRequestDTO request){
         Server server = serverService.findById(serverId);
+
         UUID ownerId = null;
         if (server.getOwner() != null){
             ownerId = server.getOwner().getId();
