@@ -2,6 +2,7 @@ package com.rafaelvincensi.backend.channel;
 
 import com.rafaelvincensi.backend.channel.dto.CreateChannelRequestDTO;
 import com.rafaelvincensi.backend.channel.dto.UpdateChannelRequestDTO;
+import com.rafaelvincensi.backend.exception.MinimumChannelsException;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
@@ -84,13 +85,22 @@ public class ChannelService {
     }
 
     @Transactional
-    public void deleteChannel(UUID channelId, UUID userId){
+    public void deleteChannel(UUID serverId, UUID channelId, UUID userId){
         Channel channel = findById(channelId);
-
         Server server = channel.getServer();
+        long countChannel = channelRepository.countByServerId(serverId);
+
+
+        if (!serverId.equals(server.getId())){
+            throw new NotFoundException("Channel not found in this server!");
+        }
 
         if (!userId.equals(server.getOwner().getId())){
             throw new UnauthorizedException("Only the server owner can perform this action!");
+        }
+
+        if (countChannel <= 1) {
+            throw new MinimumChannelsException("A server must have at least one channel!");
         }
 
         channelRepository.delete(channel);
