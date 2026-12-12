@@ -178,6 +178,7 @@ public class ServerService {
             throw new UnauthorizedException("Only the server owner can perform this action!");
         }
 
+        channelRepository.deleteAllByServerId(serverId);
         serverMemberRepository.deleteAllByServerId(serverId);
         serverRepository.delete(server);
     }
