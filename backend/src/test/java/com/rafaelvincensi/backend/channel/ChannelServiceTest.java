@@ -12,6 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -104,5 +105,29 @@ public class ChannelServiceTest {
 
         verify(serverService, times(1)).findById(server.getId());
         verify(channelRepository, never()).save(any(Channel.class));
+    }
+
+    @Test
+    @DisplayName("Should find channel by id successfully")
+    void shouldFindChannelByIdSuccessfully() {
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setName("ye GOAT");
+        channel.setServer(server);
+        channel.setType(ChannelType.VOICE);
+
+        when(channelRepository.findById(channel.getId())).thenReturn(Optional.of(channel));
+
+        Channel result = channelService.findById(channel.getId());
+
+        assertNotNull(result);
+        assertEquals("ye GOAT", result.getName());
+        assertEquals(server, result.getServer());
+        assertEquals(ChannelType.VOICE, result.getType());
+
+        verify(channelRepository, times(1)).findById(channel.getId());
     }
 }
