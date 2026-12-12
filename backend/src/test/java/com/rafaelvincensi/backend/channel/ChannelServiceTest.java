@@ -187,4 +187,26 @@ public class ChannelServiceTest {
         verify(channelRepository, times(1)).findAllByServerIdOrderByCreatedAtAsc(server.getId());
     }
 
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is not a server member to list channels")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNotAServerMemberToListChannels() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(false);
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> channelService.listChannels(server.getId(), user.getId())
+        );
+
+        assertEquals("You are not a member of this server!", exception.getMessage());
+
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+    }
+
+
 }
