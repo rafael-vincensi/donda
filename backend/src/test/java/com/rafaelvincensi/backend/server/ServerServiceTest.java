@@ -1,11 +1,12 @@
 package com.rafaelvincensi.backend.server;
 
+import com.rafaelvincensi.backend.channel.Channel;
+import com.rafaelvincensi.backend.channel.ChannelRepository;
 import com.rafaelvincensi.backend.exception.*;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +33,9 @@ public class ServerServiceTest {
 
     @Mock
     private ServerMemberRepository serverMemberRepository;
+
+    @Mock
+    private ChannelRepository channelRepository;
 
     @InjectMocks
     private ServerService serverService;
@@ -615,6 +619,10 @@ public class ServerServiceTest {
      server.setId(UUID.randomUUID());
      server.setOwner(user);
 
+    Channel channel = new Channel();
+    channel.setId(UUID.randomUUID());
+    channel.setServer(server);
+
     when(serverRepository.findById(server.getId())).thenReturn(Optional.of(server));
 
     serverService.deleteServer(server.getId(), user.getId());
@@ -622,6 +630,7 @@ public class ServerServiceTest {
     verify(serverRepository, times(1)).findById(server.getId());
     verify(serverMemberRepository, times(1)).deleteAllByServerId(server.getId());
     verify(serverRepository, times(1)).delete(server);
+    verify(channelRepository, times(1)).deleteAllByServerId(server.getId());
     }
 
     @Test
