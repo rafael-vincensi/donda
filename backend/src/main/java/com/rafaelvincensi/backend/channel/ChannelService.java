@@ -5,6 +5,7 @@ import com.rafaelvincensi.backend.channel.dto.UpdateChannelRequestDTO;
 import com.rafaelvincensi.backend.exception.MinimumChannelsException;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
+import com.rafaelvincensi.backend.message.MessageRepository;
 import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.server.ServerService;
@@ -21,11 +22,13 @@ public class ChannelService {
     private final ChannelRepository channelRepository;
     private final ServerService serverService;
     private final ServerMemberRepository serverMemberRepository;
+    private final MessageRepository messageRepository;
 
-    public ChannelService(ChannelRepository channelRepository, ServerService serverService, ServerMemberRepository serverMemberRepository) {
+    public ChannelService(ChannelRepository channelRepository, ServerService serverService, ServerMemberRepository serverMemberRepository, MessageRepository messageRepository) {
         this.channelRepository = channelRepository;
         this.serverService = serverService;
         this.serverMemberRepository = serverMemberRepository;
+        this.messageRepository = messageRepository;
     }
 
     @Transactional
@@ -107,6 +110,7 @@ public class ChannelService {
             throw new MinimumChannelsException("A server must have at least one channel!");
         }
 
+        messageRepository.deleteAllByChannelId(channelId);
         channelRepository.delete(channel);
     }
 }
