@@ -81,4 +81,11 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDetails);
     }
+
+    @ExceptionHandler(VoiceChannelTextMessageException.class)
+    public ResponseEntity<ErrorDetails> handleVoiceChannelTextMessageException(VoiceChannelTextMessageException ex){
+        var errorDetails = new ErrorDetails(HttpStatus.BAD_REQUEST.value(), ex.getMessage(), LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDetails);
+    }
 }
