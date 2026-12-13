@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 
 public record SendMessageRequestDTO(
 
-        @NotBlank
+        @NotBlank(message = "Message content cannot be empty")
         @Size(max = 2000)
         String content
 ) {}
