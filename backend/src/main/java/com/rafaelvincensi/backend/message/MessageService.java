@@ -61,4 +61,26 @@ public class MessageService {
                 .orElseThrow(() -> new NotFoundException("Message not found!"));
     }
 
+    @Transactional
+    public Message updateMessage(UUID channelId, UUID userId, UUID messageId, String newContent) {
+        Message message = findById(messageId);
+
+        if (!channelId.equals(message.getChannel().getId())) {
+            throw new NotFoundException("Message not found in this channel!");
+        }
+
+        if (!userId.equals(message.getAuthor().getId())) {
+            throw new UnauthorizedException("You can only edit your own messages!");
+        }
+
+        if (newContent != null && !newContent.isBlank()) {
+            message.setContent(newContent.trim());
+        }
+
+        message.setUpdatedAt(Instant.now());
+
+        return messageRepository.save(message);
+    }
+
+
 }
