@@ -2,6 +2,7 @@ package com.rafaelvincensi.backend.message;
 
 import com.rafaelvincensi.backend.message.dto.MessageResponseDTO;
 import com.rafaelvincensi.backend.message.dto.SendMessageRequestDTO;
+import com.rafaelvincensi.backend.message.dto.UpdateMessageRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -29,5 +30,16 @@ public class MessageController {
         var response = MessageResponseDTO.fromEntity(message);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PatchMapping("/{messageId}")
+    public ResponseEntity<MessageResponseDTO> updateMessage(@PathVariable UUID channelId,
+                                                            @PathVariable UUID messageId,
+                                                            @AuthenticationPrincipal User user,
+                                                            @RequestBody @Valid UpdateMessageRequestDTO request){
+        Message message = messageService.updateMessage(channelId, user.getId(), messageId, request.content());
+        var response = MessageResponseDTO.fromEntity(message);
+
+        return ResponseEntity.ok(response);
     }
 }
