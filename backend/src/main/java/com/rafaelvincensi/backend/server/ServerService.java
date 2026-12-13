@@ -5,6 +5,7 @@ import com.rafaelvincensi.backend.channel.ChannelRepository;
 import com.rafaelvincensi.backend.channel.ChannelService;
 import com.rafaelvincensi.backend.channel.ChannelType;
 import com.rafaelvincensi.backend.exception.*;
+import com.rafaelvincensi.backend.message.MessageRepository;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
 import com.rafaelvincensi.backend.server.dto.UpdateServerRequestDTO;
 import com.rafaelvincensi.backend.user.User;
@@ -23,12 +24,14 @@ public class ServerService {
     private final UserService userService;
     private final ServerMemberRepository serverMemberRepository;
     private final ChannelRepository channelRepository;
+    private final MessageRepository messageRepository;
 
-    public ServerService(ServerRepository serverRepository, UserService userService, ServerMemberRepository serverMemberRepository, ChannelRepository channelRepository) {
+    public ServerService(ServerRepository serverRepository, UserService userService, ServerMemberRepository serverMemberRepository, ChannelRepository channelRepository, MessageRepository messageRepository) {
         this.serverRepository = serverRepository;
         this.userService = userService;
         this.serverMemberRepository = serverMemberRepository;
         this.channelRepository = channelRepository;
+        this.messageRepository = messageRepository;
     }
 
     @Transactional
@@ -178,6 +181,7 @@ public class ServerService {
             throw new UnauthorizedException("Only the server owner can perform this action!");
         }
 
+        messageRepository.deleteAllByChannelServerId(serverId);
         channelRepository.deleteAllByServerId(serverId);
         serverMemberRepository.deleteAllByServerId(serverId);
         serverRepository.delete(server);
