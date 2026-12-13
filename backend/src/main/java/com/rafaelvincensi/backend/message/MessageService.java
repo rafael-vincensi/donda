@@ -95,5 +95,29 @@ public class MessageService {
         return messageRepository.findAllByChannelIdOrderByCreatedAtDesc(channelId, pageable);
     }
 
+    @Transactional
+    public void deleteMessage(UUID userId, UUID channelId, UUID messageId){
+        Message message = findById(messageId);
+        Channel channel = channelService.findById(channelId);
+
+        boolean isAuthor = userId.equals(message.getAuthor().getId());
+        boolean isOwner = userId.equals(channel.getServer().getOwner().getId());
+        boolean isMember = serverMemberRepository.existsByServerIdAndUserId(channel.getServer().getId(), userId);
+
+        if (!isMember){
+            throw new UnauthorizedException("You are not a member of this server!");
+        }
+
+        if (!message.getChannel().getId().equals(channelId)){
+            throw new NotFoundException("Message not found in this channel!");
+        }
+
+        if (!isOwner && !isAuthor){
+            throw new UnauthorizedException("You can only delete your own messages!");
+        }
+
+        messageRepository.delete(message);
+    }
+
 
 }
