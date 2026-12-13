@@ -56,4 +56,12 @@ public class MessageController {
 
         return ResponseEntity.ok(response);
     }
+
+    @DeleteMapping("/{messageId}")
+    public ResponseEntity<Void> deleteMessage(@PathVariable UUID channelId, @AuthenticationPrincipal User user, @PathVariable UUID messageId){
+
+        messageService.deleteMessage(user.getId(), channelId, messageId);
+
+        return ResponseEntity.noContent().build();
+    }
 }
