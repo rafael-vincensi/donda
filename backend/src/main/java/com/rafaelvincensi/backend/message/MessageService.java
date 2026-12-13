@@ -1,0 +1,58 @@
+package com.rafaelvincensi.backend.message;
+
+import com.rafaelvincensi.backend.channel.Channel;
+import com.rafaelvincensi.backend.channel.ChannelService;
+import com.rafaelvincensi.backend.channel.ChannelType;
+import com.rafaelvincensi.backend.exception.UnauthorizedException;
+import com.rafaelvincensi.backend.exception.VoiceChannelTextMessageException;
+import com.rafaelvincensi.backend.server.ServerMemberRepository;
+import com.rafaelvincensi.backend.user.User;
+import com.rafaelvincensi.backend.user.UserService;
+import org.apache.coyote.BadRequestException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Service
+public class MessageService {
+
+    private final MessageRepository messageRepository;
+    private final ChannelService channelService;
+    private final UserService userService;
+    private final ServerMemberRepository serverMemberRepository;
+
+    public MessageService(MessageRepository messageRepository, ChannelService channelService, UserService userService, ServerMemberRepository serverMemberRepository) {
+        this.messageRepository = messageRepository;
+        this.channelService = channelService;
+        this.userService = userService;
+        this.serverMemberRepository = serverMemberRepository;
+    }
+
+    @Transactional
+    public Message sendMessage(UUID channelId, UUID userId, String content){
+        Channel channel = channelService.findById(channelId);
+
+        boolean isMember = serverMemberRepository.existsByServerIdAndUserId(channel.getServer().getId(), userId);
+
+        User user = userService.findUserById(userId);
+
+        if (!isMember){
+            throw new UnauthorizedException("You are not a member of this server!");
+        }
+
+        if (channel.getType().equals(ChannelType.VOICE)){
+            throw new VoiceChannelTextMessageException("You cannot send text messages in voice channels!");
+        }
+
+        Message message = new Message();
+        message.setAuthor(user);
+        message.setChannel(channel);
+        message.setContent(content.trim());
+        message.setCreatedAt(Instant.now());
+
+        return messageRepository.save(message);
+    }
+
+}
