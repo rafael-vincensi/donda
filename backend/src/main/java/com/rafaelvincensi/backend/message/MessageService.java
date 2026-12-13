@@ -9,7 +9,8 @@ import com.rafaelvincensi.backend.exception.VoiceChannelTextMessageException;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
-import org.apache.coyote.BadRequestException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -80,6 +81,18 @@ public class MessageService {
         message.setUpdatedAt(Instant.now());
 
         return messageRepository.save(message);
+    }
+
+    public Page<Message> listMessages(UUID channelId, UUID userId, Pageable pageable){
+        Channel channel = channelService.findById(channelId);
+
+        boolean isMember = serverMemberRepository.existsByServerIdAndUserId(channel.getServer().getId(), userId);
+
+        if (!isMember){
+            throw new UnauthorizedException("You are not a member of this server!");
+        }
+
+        return messageRepository.findAllByChannelIdOrderByCreatedAtDesc(channelId, pageable);
     }
 
 
