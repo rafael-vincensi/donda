@@ -5,6 +5,10 @@ import com.rafaelvincensi.backend.message.dto.SendMessageRequestDTO;
 import com.rafaelvincensi.backend.message.dto.UpdateMessageRequestDTO;
 import com.rafaelvincensi.backend.user.User;
 import jakarta.validation.Valid;
+import lombok.Getter;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -39,6 +43,16 @@ public class MessageController {
                                                             @RequestBody @Valid UpdateMessageRequestDTO request){
         Message message = messageService.updateMessage(channelId, user.getId(), messageId, request.content());
         var response = MessageResponseDTO.fromEntity(message);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<MessageResponseDTO>> listMessages(@PathVariable UUID channelId,
+                                                                 @AuthenticationPrincipal User user,
+                                                                 @PageableDefault(size = 50) Pageable pageable){
+        Page<MessageResponseDTO> response = messageService.listMessages(channelId, user.getId(), pageable)
+                .map(MessageResponseDTO::fromEntity);
 
         return ResponseEntity.ok(response);
     }
