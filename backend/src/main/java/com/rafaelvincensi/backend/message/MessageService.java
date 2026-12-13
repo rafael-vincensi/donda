@@ -3,6 +3,7 @@ package com.rafaelvincensi.backend.message;
 import com.rafaelvincensi.backend.channel.Channel;
 import com.rafaelvincensi.backend.channel.ChannelService;
 import com.rafaelvincensi.backend.channel.ChannelType;
+import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.exception.VoiceChannelTextMessageException;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
@@ -53,6 +54,11 @@ public class MessageService {
         message.setCreatedAt(Instant.now());
 
         return messageRepository.save(message);
+    }
+
+    public Message findById(UUID messageId){
+        return messageRepository.findById(messageId)
+                .orElseThrow(() -> new NotFoundException("Message not found!"));
     }
 
 }
