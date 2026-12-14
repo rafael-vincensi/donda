@@ -7,19 +7,22 @@ import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.exception.VoiceChannelTextMessageException;
 import com.rafaelvincensi.backend.server.Server;
-import com.rafaelvincensi.backend.server.ServerMember;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
-import com.rafaelvincensi.backend.server.ServerRole;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
-import org.checkerframework.checker.units.qual.C;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
+
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -328,6 +331,40 @@ public class MessageServiceTest {
         verify(messageRepository, never()).save(any(Message.class));
     }
 
+    @Test
+    @DisplayName("Should return paged messages successfully")
+    void shouldReturnPagedMessagesSuccessfully() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Pageable pageable = PageRequest.of(0, 50);
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        Message message1 = new Message();
+        Message message2 = new Message();
+        Page<Message> page = new PageImpl<>(List.of(message1, message2), pageable, 2);
+
+        when(channelService.findById(channel.getId())).thenReturn(channel);
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(true);
+        when(messageRepository.findAllByChannelIdOrderByCreatedAtDesc(channel.getId(), pageable)).thenReturn(page);
+
+        Page<Message> result = messageService.listMessages(channel.getId(), user.getId(), pageable);
+
+        assertNotNull(result);
+        assertEquals(2, result.getContent().size());
+        assertEquals(2, result.getTotalElements());
+        assertEquals(0, result.getNumber());
+
+        verify(channelService, times(1)).findById(channel.getId());
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(messageRepository, times(1)).findAllByChannelIdOrderByCreatedAtDesc(channel.getId(), pageable);
+    }
 
 
 }
