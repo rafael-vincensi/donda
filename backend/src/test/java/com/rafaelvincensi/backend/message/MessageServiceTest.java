@@ -4,8 +4,11 @@ import com.rafaelvincensi.backend.channel.Channel;
 import com.rafaelvincensi.backend.channel.ChannelService;
 import com.rafaelvincensi.backend.channel.ChannelType;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
+import com.rafaelvincensi.backend.exception.VoiceChannelTextMessageException;
 import com.rafaelvincensi.backend.server.Server;
+import com.rafaelvincensi.backend.server.ServerMember;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
+import com.rafaelvincensi.backend.server.ServerRole;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
 import org.junit.jupiter.api.DisplayName;
@@ -144,6 +147,42 @@ public class MessageServiceTest {
         verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
         verify(messageRepository, never()).save(any(Message.class));
     }
+
+    @Test
+    @DisplayName("Should throw VoiceChannelTextMessageException when user attempts to send text in a voice channel")
+    void shouldThrowVoiceChannelTextMessageExceptionWhenUserAttemptsToSendTextInAVoiceChannel() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+        channel.setType(ChannelType.VOICE);
+
+        String message = "find some time to do something";
+
+        when(channelService.findById(channel.getId())).thenReturn(channel);
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(true);
+        when(userService.findUserById(user.getId())).thenReturn(user);
+
+        VoiceChannelTextMessageException exception = assertThrows(
+                VoiceChannelTextMessageException.class,
+                () -> messageService.sendMessage(channel.getId(), user.getId(), message)
+        );
+
+        assertEquals("You cannot send text messages in voice channels!", exception.getMessage());
+
+        verify(channelService, times(1)).findById(channel.getId());
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(userService, times(1)).findUserById(user.getId());
+        verify(messageRepository, never()).save(any(Message.class));
+    }
+
+    @Test
+
 
 
 }
