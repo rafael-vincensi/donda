@@ -3,6 +3,7 @@ package com.rafaelvincensi.backend.message;
 import com.rafaelvincensi.backend.channel.Channel;
 import com.rafaelvincensi.backend.channel.ChannelService;
 import com.rafaelvincensi.backend.channel.ChannelType;
+import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.user.User;
@@ -112,7 +113,36 @@ public class MessageServiceTest {
         assertEquals("The message content cannot be empty or contain only spaces!", exception.getMessage());
 
         verify(messageRepository, never()).save(any(Message.class));
+    }
 
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is not a server member to send message")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNotAServerMemberToSendMessage() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        String message = "sometimes you gotta close a door to open a window";
+
+        when(channelService.findById(channel.getId())).thenReturn(channel);
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(false);
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> messageService.sendMessage(channel.getId(), user.getId(), message)
+        );
+
+        assertEquals("You are not a member of this server!", exception.getMessage());
+
+        verify(channelService, times(1)).findById(channel.getId());
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(messageRepository, never()).save(any(Message.class));
     }
 
 
