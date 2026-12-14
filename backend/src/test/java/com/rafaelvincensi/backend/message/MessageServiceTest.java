@@ -223,6 +223,41 @@ public class MessageServiceTest {
         verify(messageRepository, times(1)).findById(message.getId());
     }
 
+    @Test
+    @DisplayName("Should update message successfully")
+    void shouldUpdateMessageSuccessfully() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        Message message = new Message();
+        message.setId(UUID.randomUUID());
+        message.setContent("burnin like a candlelight");
+        message.setChannel(channel);
+        message.setAuthor(user);
+
+        String newContent = "FUK SUMN";
+
+        when(messageRepository.findById(message.getId())).thenReturn(Optional.of(message));
+        when(messageRepository.save(any(Message.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Message result = messageService.updateMessage(channel.getId(), user.getId(), message.getId(), newContent);
+
+        assertNotNull(result);
+        assertEquals("FUK SUMN", result.getContent());
+        assertEquals(user, result.getAuthor());
+        assertNotNull(result.getUpdatedAt());
+
+        verify(messageRepository, times(1)).findById(message.getId());
+        verify(messageRepository, times(1)).save(any(Message.class));
+    }
+
 
 
 
