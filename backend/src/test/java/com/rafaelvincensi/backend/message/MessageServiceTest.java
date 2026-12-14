@@ -555,4 +555,46 @@ public class MessageServiceTest {
         verify(messageRepository, never()).delete(any(Message.class));
     }
 
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is not owner server or owner of message to delete")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNotOwnerServerIrOwnerOfMessageToDelete() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        User otherUser = new User();
+        otherUser.setId(UUID.randomUUID());
+
+        User owner = new User();
+        owner.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(owner);
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        Message message = new Message();
+        message.setId(UUID.randomUUID());
+        message.setChannel(channel);
+        message.setAuthor(otherUser);
+
+        when(messageRepository.findById(message.getId())).thenReturn(Optional.of(message));
+        when(channelService.findById(channel.getId())).thenReturn(channel);
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(true);
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> messageService.deleteMessage(user.getId(), channel.getId(), message.getId())
+        );
+
+        assertEquals("You can only delete your own messages!", exception.getMessage());
+
+        verify(messageRepository, times(1)).findById(message.getId());
+        verify(channelService, times(1)).findById(channel.getId());
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(messageRepository, never()).delete(any(Message.class));
+    }
+
     }
