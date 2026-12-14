@@ -12,6 +12,7 @@ import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.server.ServerRole;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
+import org.checkerframework.checker.units.qual.C;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -290,6 +291,42 @@ public class MessageServiceTest {
         verify(messageRepository, never()).save(any(Message.class));
     }
 
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is not the message owner")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNotTheMessageOwner() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        User ownerMessage = new User();
+        ownerMessage.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        Message message = new Message();
+        message.setId(UUID.randomUUID());
+        message.setChannel(channel);
+        message.setAuthor(ownerMessage);
+        message.setContent("runaway");
+
+        String newContent = "IFHY";
+
+        when(messageRepository.findById(message.getId())).thenReturn(Optional.of(message));
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> messageService.updateMessage(channel.getId(), user.getId(), message.getId(), newContent)
+        );
+
+        assertEquals("You can only edit your own messages!", exception.getMessage());
+
+        verify(messageRepository, times(1)).findById(message.getId());
+        verify(messageRepository, never()).save(any(Message.class));
+    }
 
 
 
