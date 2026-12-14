@@ -366,5 +366,35 @@ public class MessageServiceTest {
         verify(messageRepository, times(1)).findAllByChannelIdOrderByCreatedAtDesc(channel.getId(), pageable);
     }
 
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is not a member server to list messages")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNotAMemberServerToListMessages() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        Pageable pageable = PageRequest.of(0, 50);
+        Message message1 = new Message();
+        Message message2 = new Message();
+        Page<Message> page = new PageImpl<>(List.of(message1, message2), pageable, 2);
+
+        when(channelService.findById(channel.getId())).thenReturn(channel);
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(false);
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> messageService.listMessages(channel.getId(), user.getId(), pageable)
+        );
+
+        assertEquals("You are not a member of this server!", exception.getMessage());
+
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+    }
 
 }
