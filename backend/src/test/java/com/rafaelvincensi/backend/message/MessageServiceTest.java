@@ -258,6 +258,38 @@ public class MessageServiceTest {
         verify(messageRepository, times(1)).save(any(Message.class));
     }
 
+    @Test
+    @DisplayName("Should throw NotFoundException when message not found in channel")
+    void shouldThrowNotFoundExceptionWhenMessageNotFoundInChannel() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Channel otherChannel = new Channel();
+        otherChannel.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+
+        Message message = new Message();
+        message.setId(UUID.randomUUID());
+        message.setChannel(otherChannel);
+        message.setContent("wokeuplikethis");
+
+        String newContent = "thinkin bout you";
+
+        when(messageRepository.findById(message.getId())).thenReturn(Optional.of(message));
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> messageService.updateMessage(channel.getId(), user.getId(), message.getId(), newContent)
+        );
+
+        assertEquals("Message not found in this channel!", exception.getMessage());
+
+        verify(messageRepository, times(1)).findById(message.getId());
+        verify(messageRepository, never()).save(any(Message.class));
+    }
+
 
 
 
