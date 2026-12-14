@@ -10,6 +10,7 @@ import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
+import org.checkerframework.checker.units.qual.C;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -467,5 +468,45 @@ public class MessageServiceTest {
         verify(messageRepository, times(1)).delete(message);
     }
 
+    @Test
+    @DisplayName("Should throw UnauthorizedException when user is not a member server member to delete message")
+    void shouldThrowUnauthorizedExceptionWhenUserIsNotAMemberServerToDeleteMessage() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
 
+        User owner = new User();
+        owner.setId(UUID.randomUUID());
+
+        User authorMessage = new User();
+        authorMessage.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(owner);
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        Message message = new Message();
+        message.setId(UUID.randomUUID());
+        message.setChannel(channel);
+        message.setAuthor(authorMessage);
+
+        when(messageRepository.findById(message.getId())).thenReturn(Optional.of(message));
+        when(channelService.findById(channel.getId())).thenReturn(channel);
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(false);
+
+        UnauthorizedException exception = assertThrows(
+                UnauthorizedException.class,
+                () -> messageService.deleteMessage(user.getId(), channel.getId(), message.getId())
+        );
+
+        assertEquals("You are not a member of this server!", exception.getMessage());
+
+        verify(messageRepository, times(1)).findById(message.getId());
+        verify(channelService, times(1)).findById(channel.getId());
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(messageRepository, never()).delete(any(Message.class));
+    }
 }
