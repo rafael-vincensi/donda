@@ -397,4 +397,37 @@ public class MessageServiceTest {
         verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
     }
 
+    @Test
+    @DisplayName("Should delete message successfully")
+    void shouldDeleteMessageSuccessfully() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        User owner = new User();
+        owner.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(owner);
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        Message message = new Message();
+        message.setChannel(channel);
+        message.setAuthor(user);
+        message.setContent("Pyramids");
+
+        when(messageRepository.findById(message.getId())).thenReturn(Optional.of(message));
+        when(channelService.findById(channel.getId())).thenReturn(channel);
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(true);
+
+        messageService.deleteMessage(user.getId(), channel.getId(), message.getId());
+
+        verify(messageRepository, times(1)).findById(message.getId());
+        verify(channelService, times(1)).findById(channel.getId());
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+    }
+
 }
