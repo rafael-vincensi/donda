@@ -1,0 +1,81 @@
+package com.rafaelvincensi.backend.message;
+
+import com.rafaelvincensi.backend.channel.Channel;
+import com.rafaelvincensi.backend.channel.ChannelService;
+import com.rafaelvincensi.backend.channel.ChannelType;
+import com.rafaelvincensi.backend.server.Server;
+import com.rafaelvincensi.backend.server.ServerMemberRepository;
+import com.rafaelvincensi.backend.user.User;
+import com.rafaelvincensi.backend.user.UserService;
+import org.checkerframework.checker.units.qual.C;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class MessageServiceTest {
+
+    @Mock
+    private MessageRepository messageRepository;
+
+    @Mock
+    private ChannelService channelService;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private ServerMemberRepository serverMemberRepository;
+
+    @InjectMocks
+    private MessageService messageService;
+
+    @Test
+    @DisplayName("Should send message successfully")
+    void shouldSendMessageSuccessfully() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+        channel.setType(ChannelType.TEXT);
+
+        String message = " can we get much higher? ";
+
+        when(channelService.findById(channel.getId())).thenReturn(channel);
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(true);
+        when(userService.findUserById(user.getId())).thenReturn(user);
+        when(messageRepository.save(any(Message.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Message result = messageService.sendMessage(channel.getId(), user.getId(), message);
+
+        assertNotNull(result);
+        assertEquals(server, result.getChannel().getServer());
+        assertEquals(channel, result.getChannel());
+        assertEquals(ChannelType.TEXT, result.getChannel().getType());
+        assertEquals(user, result.getAuthor());
+        assertEquals("can we get much higher?", result.getContent());
+        assertNotNull(result.getCreatedAt());
+
+        verify(channelService, times(1)).findById(channel.getId());
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(userService, times(1)).findUserById(user.getId());
+        verify(messageRepository, times(1)).save(any(Message.class));
+    }
+
+}
