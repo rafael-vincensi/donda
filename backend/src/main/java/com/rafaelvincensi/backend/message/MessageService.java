@@ -34,6 +34,11 @@ public class MessageService {
 
     @Transactional
     public Message sendMessage(UUID channelId, UUID userId, String content){
+
+        if (content == null || content.isBlank()){
+            throw new IllegalArgumentException("The message content cannot be empty or contain only spaces!");
+        }
+
         Channel channel = channelService.findById(channelId);
 
         boolean isMember = serverMemberRepository.existsByServerIdAndUserId(channel.getServer().getId(), userId);
