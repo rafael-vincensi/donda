@@ -7,16 +7,13 @@ import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
-import org.checkerframework.checker.units.qual.C;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -83,9 +80,6 @@ public class MessageServiceTest {
         User user = new User();
         user.setId(UUID.randomUUID());
 
-        Server server = new Server();
-        server.setId(UUID.randomUUID());
-
         Channel channel = new Channel();
         channel.setId(UUID.randomUUID());
 
@@ -97,6 +91,28 @@ public class MessageServiceTest {
         assertEquals("The message content cannot be empty or contain only spaces!", exception.getMessage());
 
        verify(messageRepository, never()).save(any(Message.class));
+    }
+
+    @Test
+    @DisplayName("Should throw IllegalArgumentException when message content is blank")
+    void shouldThrowIllegalArgumentExceptionWhenMessageContentIsBlank() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+
+        String message = "       ";
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> messageService.sendMessage(channel.getId(), user.getId(), message)
+        );
+
+        assertEquals("The message content cannot be empty or contain only spaces!", exception.getMessage());
+
+        verify(messageRepository, never()).save(any(Message.class));
+
     }
 
 
