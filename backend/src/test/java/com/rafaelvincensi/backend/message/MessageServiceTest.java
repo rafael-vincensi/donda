@@ -19,8 +19,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -77,5 +76,28 @@ public class MessageServiceTest {
         verify(userService, times(1)).findUserById(user.getId());
         verify(messageRepository, times(1)).save(any(Message.class));
     }
+
+    @Test
+    @DisplayName("Should throw IllegalArgumentException when content is null")
+    void shouldThrowIllegalArgumentExceptionWhenContentIsNull() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> messageService.sendMessage(channel.getId(), user.getId(), null)
+        );
+
+        assertEquals("The message content cannot be empty or contain only spaces!", exception.getMessage());
+
+       verify(messageRepository, never()).save(any(Message.class));
+    }
+
 
 }
