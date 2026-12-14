@@ -18,6 +18,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -182,6 +183,26 @@ public class MessageServiceTest {
     }
 
     @Test
+    @DisplayName("Should find message by id successfully")
+    void shouldFindMessageByIdSuccessfully() {
+        User author = new User();
+        author.setId(UUID.randomUUID());
+
+        Message message = new Message();
+        message.setId(UUID.randomUUID());
+        message.setAuthor(author);
+        message.setContent("i know you want to cry all night");
+
+        when(messageRepository.findById(message.getId())).thenReturn(Optional.of(message));
+
+        Message result = messageService.findById(message.getId());
+
+        assertNotNull(result);
+        assertEquals(author, result.getAuthor());
+        assertEquals("i know you want to cry all night", result.getContent());
+
+        verify(messageRepository, times(1)).findById(message.getId());
+    }
 
 
 
