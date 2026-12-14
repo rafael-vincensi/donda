@@ -10,7 +10,6 @@ import com.rafaelvincensi.backend.server.Server;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
 import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
-import org.checkerframework.checker.units.qual.C;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -509,4 +508,51 @@ public class MessageServiceTest {
         verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
         verify(messageRepository, never()).delete(any(Message.class));
     }
-}
+
+    @Test
+    @DisplayName("Should throw NotFoundException when message not found in channel to delete")
+    void shouldThrowNotFoundExceptionWhenMessageNotFoundInChannelToDelete() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+
+        User owner = new User();
+        owner.setId(UUID.randomUUID());
+
+        User otherUser = new User();
+        otherUser.setId(UUID.randomUUID());
+
+        Server server = new Server();
+        server.setId(UUID.randomUUID());
+        server.setOwner(owner);
+
+        Channel channel = new Channel();
+        channel.setId(UUID.randomUUID());
+        channel.setServer(server);
+
+        Channel otherChannel = new Channel();
+        otherChannel.setId(UUID.randomUUID());
+        otherChannel.setServer(server);
+
+        Message message = new Message();
+        message.setId(UUID.randomUUID());
+        message.setAuthor(otherUser);
+        message.setChannel(otherChannel);
+
+        when(messageRepository.findById(message.getId())).thenReturn(Optional.of(message));
+        when(channelService.findById(channel.getId())).thenReturn(channel);
+        when(serverMemberRepository.existsByServerIdAndUserId(server.getId(), user.getId())).thenReturn(true);
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> messageService.deleteMessage(user.getId(), channel.getId(), message.getId())
+        );
+
+        assertEquals("Message not found in this channel!", exception.getMessage());
+
+        verify(messageRepository, times(1)).findById(message.getId());
+        verify(channelService, times(1)).findById(channel.getId());
+        verify(serverMemberRepository, times(1)).existsByServerIdAndUserId(server.getId(), user.getId());
+        verify(messageRepository, never()).delete(any(Message.class));
+    }
+
+    }
