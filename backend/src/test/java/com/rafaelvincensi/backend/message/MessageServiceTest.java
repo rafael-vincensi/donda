@@ -3,6 +3,7 @@ package com.rafaelvincensi.backend.message;
 import com.rafaelvincensi.backend.channel.Channel;
 import com.rafaelvincensi.backend.channel.ChannelService;
 import com.rafaelvincensi.backend.channel.ChannelType;
+import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.exception.UnauthorizedException;
 import com.rafaelvincensi.backend.exception.VoiceChannelTextMessageException;
 import com.rafaelvincensi.backend.server.Server;
@@ -203,6 +204,25 @@ public class MessageServiceTest {
 
         verify(messageRepository, times(1)).findById(message.getId());
     }
+
+    @Test
+    @DisplayName("Should throw NotFoundException when message not found")
+    void shouldThrowNotFoundExceptionWhenMessageNotFound() {
+        Message message = new Message();
+        message.setId(UUID.randomUUID());
+
+        when(messageRepository.findById(message.getId())).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> messageService.findById(message.getId())
+        );
+
+        assertEquals("Message not found!", exception.getMessage());
+
+        verify(messageRepository, times(1)).findById(message.getId());
+    }
+
 
 
 
