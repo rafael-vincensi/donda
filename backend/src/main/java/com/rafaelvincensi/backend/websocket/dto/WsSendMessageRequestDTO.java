@@ -9,5 +9,4 @@ public record WsSendMessageRequestDTO(
         UUID channelId,
         UUID messageId,
         String content
-) {
-}
+) {}
