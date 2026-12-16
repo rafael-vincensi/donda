@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login", "/auth/logout","/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/callback/google").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/google").permitAll()
+                        .requestMatchers("/ws/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
 
