@@ -1,6 +1,7 @@
 package com.rafaelvincensi.backend.websocket;
 
 import org.springframework.stereotype.Component;
+import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
@@ -21,5 +22,15 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         activeSessions.put(userId, session);
         }
     }
+
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        UUID userId = (UUID) session.getAttributes().get("userId");
+
+        if (userId != null) {
+            activeSessions.remove(userId);
+        }
+    }
+
 
 }
