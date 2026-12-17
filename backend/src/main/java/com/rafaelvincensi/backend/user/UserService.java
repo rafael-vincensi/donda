@@ -66,9 +66,10 @@ public class UserService {
             user.setName(request.name());
         }
 
-        if (request.bio() != null && !request.bio().isBlank()) {
-            user.setBio(request.bio());
+        if (request.bio() != null) {
+            user.setBio(request.bio().trim());
         }
+
         user.setUpdatedAt(LocalDateTime.now());
 
         return userRepository.save(user);
