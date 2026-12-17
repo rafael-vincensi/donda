@@ -2,6 +2,7 @@ package com.rafaelvincensi.backend.user;
 
 import com.rafaelvincensi.backend.user.dto.UpdateUserRequestDTO;
 import com.rafaelvincensi.backend.user.dto.UserResponseDTO;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -18,9 +19,9 @@ public class UserController {
         this.userService = userService;
     }
 
-    @PatchMapping("/{userId}")
-    public ResponseEntity<UserResponseDTO> updateUserProfile(@RequestBody UpdateUserRequestDTO request, @PathVariable UUID userId) {
-        User updateUser = userService.updateUserProfile(request, userId);
+    @PatchMapping()
+    public ResponseEntity<UserResponseDTO> updateUserProfile(@RequestBody @Valid UpdateUserRequestDTO request, @AuthenticationPrincipal User user) {
+        User updateUser = userService.updateUserProfile(request, user.getId());
         var response = UserResponseDTO.fromEntity(updateUser);
 
         return ResponseEntity.ok(response);
