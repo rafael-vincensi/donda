@@ -6,6 +6,7 @@ import com.rafaelvincensi.backend.user.dto.CreateUserRequestDTO;
 import com.rafaelvincensi.backend.user.dto.UpdateUserRequestDTO;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -21,6 +22,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Transactional
     public User createUser(CreateUserRequestDTO request) {
         var existsByEmail = userRepository.existsByEmail(request.email());
         var existsByUsername = userRepository.existsByUsername(request.username());
@@ -45,6 +47,7 @@ public class UserService {
         return userRepository.save(newUser);
     }
 
+    @Transactional
     public User updateUserProfile(UpdateUserRequestDTO request, UUID userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
