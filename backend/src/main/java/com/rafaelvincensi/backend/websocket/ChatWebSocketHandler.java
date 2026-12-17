@@ -8,6 +8,7 @@ import com.rafaelvincensi.backend.message.MessageService;
 import com.rafaelvincensi.backend.message.dto.MessageResponseDTO;
 import com.rafaelvincensi.backend.server.ServerMember;
 import com.rafaelvincensi.backend.server.ServerMemberRepository;
+import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.websocket.dto.WsResponseMessageDTO;
 import com.rafaelvincensi.backend.websocket.dto.WsSendMessageRequestDTO;
 import org.springframework.stereotype.Component;
@@ -92,6 +93,13 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                     broadcastToServer(incoming.channelId(), new WsResponseMessageDTO(WsOutboundType.USER_TYPING, Map.of(
                             "channelId", incoming.channelId(),
                             "userId", senderId)));
+                }
+
+                case DELETE_MESSAGE -> {
+                    messageService.deleteMessage(senderId, incoming.channelId(), incoming.messageId());
+                    broadcastToServer(incoming.channelId(), new WsResponseMessageDTO(WsOutboundType.MESSAGE_DELETED, Map.of(
+                            "channelId", incoming.channelId(),
+                            "messageId", incoming.messageId())));
                 }
             }
         } catch (Exception e) {
