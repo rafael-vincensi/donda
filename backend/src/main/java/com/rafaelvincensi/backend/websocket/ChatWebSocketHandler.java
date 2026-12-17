@@ -12,12 +12,14 @@ import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.websocket.dto.WsResponseMessageDTO;
 import com.rafaelvincensi.backend.websocket.dto.WsSendMessageRequestDTO;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -103,10 +105,22 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error: " + e.getMessage());
+            String errorMessage = e.getMessage() != null ? e.getMessage() : "Error with no detailed message";
+            System.err.println("Error: " + errorMessage);
+
+            try {
+                String json = objectMapper.writeValueAsString(new WsResponseMessageDTO(WsOutboundType.ERROR, Map.of("message", errorMessage)));
+
+                if (session.isOpen()) {
+                    session.sendMessage(new TextMessage(json));
+                }
+            } catch (IOException ex) {
+                System.err.println("Error: " + ex.getMessage());
+            }
         }
     }
 
+    @Transactional(readOnly = true)
     public void broadcastToServer(UUID channelId, WsResponseMessageDTO payload) throws Exception {
 
         Channel channel = channelService.findById(channelId);
