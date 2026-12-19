@@ -1,1 +1,3 @@
-pub use model {}
+pub mod model;
+
+pub use model::{CreateUserRequest};
