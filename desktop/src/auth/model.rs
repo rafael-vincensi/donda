@@ -24,3 +24,9 @@ pub struct UserResponse {
     pub email: String,
     pub bio: Option<String>
 }
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct RefreshTokenRequest {
+    pub refresh_token: String
+}
