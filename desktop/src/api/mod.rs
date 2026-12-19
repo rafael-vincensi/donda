@@ -1,0 +1,41 @@
+pub mod auth;
+
+use reqwest::{Client, Response};
+use serde::de::DeserializeOwned;
+
+const BASE_URL: &str = "http://localhost:8080";
+
+#[derive(Clone)]
+pub struct ApiClient {
+    pub(crate) base_url: String,
+    pub(crate) http: Client,
+}
+
+impl ApiClient {
+    pub fn new() -> Self {
+        Self {
+            base_url: BASE_URL.trim_end_matches('/').to_string(),
+            http: Client::new(),
+        }
+    }
+
+    pub(crate) fn url(&self, path: &str) -> String {
+        let path = path.trim_start_matches('/');
+        format!("{}/{}", self.base_url, path)
+    }
+
+    pub(crate) async fn parse_response<T: DeserializeOwned>(
+        resp: Response,
+        context: &str,
+    ) -> Result<T, String> {
+        if !resp.status().is_success() {
+            let status = resp.status();
+            let body = resp.text().await.unwrap_or_default();
+            return Err(format!("{context} ({status}): {body}"));
+        }
+
+        resp.json::<T>()
+            .await
+            .map_err(|e| format!("Invalid JSON in {context}: {e}"))
+    }
+}
