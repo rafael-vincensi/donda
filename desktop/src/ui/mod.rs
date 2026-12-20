@@ -144,4 +144,22 @@ impl App {
             Message::LoginFinished
         )
     }
+
+    fn finish_login(&mut self, res: Result<LoginResponse, String>) -> Task<Message> {
+        match res {
+            Err(err) => {
+                self.loading = false;
+                self.error = Some(err);
+                Task::none()
+            }
+
+            Ok(tokens) => {
+                self.api.set_token(Some(tokens.token));
+                self.refresh_token = Some(tokens.refresh_token);
+
+                let api = self.api.clone();
+                Task::perform(async move { api.me().await }, Message::MeFinished)
+            }
+        }
+    }
 }
