@@ -41,4 +41,16 @@ impl ApiClient {
 
         Self::parse_response(resp, "Find failure").await
     }
+
+    pub async fn me(&self) -> Result<UserResponse, String> {
+        let url = self.url("users/me");
+
+        let resp = self
+            .authed(self.http.get(url))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during finding: {e}"))?;
+
+        Self::parse_response(resp, "Find failure").await
+    }
 }
