@@ -126,4 +126,22 @@ impl App {
             Message::Logout => self.logout(),
         }
     }
+
+    fn submit_login(&mut self) -> Task<Message> {
+        if self.loading {
+            return Task::none();
+        }
+        self.loading = true;
+        self.error = None;
+        self.info = None;
+
+        let api = self.api.clone();
+        let email = self.login_email.clone();
+        let password = self.login_password.clone();
+
+        Task::perform(
+            async move { api.login(email, password).await },
+            Message::LoginFinished
+        )
+    }
 }
