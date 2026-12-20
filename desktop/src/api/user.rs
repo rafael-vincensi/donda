@@ -31,7 +31,7 @@ impl ApiClient {
     }
 
     pub async fn find_by_username(&self, username: String) -> Result<UserResponse, String> {
-        let url = self.url(&format!("users/{username}"));
+        let url = self.url(&format!("users/username/{username}"));
 
         let resp = self
             .authed(self.http.get(url))
