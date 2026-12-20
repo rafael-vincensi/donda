@@ -38,20 +38,20 @@ impl ApiClient {
             .await
             .map_err(|e| format!("Invalid JSON in {context}: {e}"))
     }
-}
 
-pub(crate) async fn parse_empty_response(resp: Response, context: &str) -> Result<(), String> {
-    let status = resp.status();
-    if status.is_success() {
-        return Ok(());
-    }
+    pub(crate) async fn parse_empty_response(resp: Response, context: &str) -> Result<(), String> {
+        let status = resp.status();
+        if status.is_success() {
+            return Ok(());
+        }
 
-    let body = resp.text().await.unwrap_or_default();
-    let body = body.trim();
+        let body = resp.text().await.unwrap_or_default();
+        let body = body.trim();
 
-    if body.is_empty() {
-        Err(format!("{context}: {status}"))
-    } else {
-        Err(format!("{context}: {status} - {body}"))
+        if body.is_empty() {
+            Err(format!("{context}: {status}"))
+        } else {
+            Err(format!("{context}: {status} - {body}"))
+        }
     }
 }

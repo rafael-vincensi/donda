@@ -1,4 +1,3 @@
-use std::fmt::format;
 use crate::api::ApiClient;
 use crate::auth::{LoginRequest, LoginResponse, RefreshTokenRequest};
 use crate::user::CreateUserRequest;
@@ -45,8 +44,23 @@ impl ApiClient {
             .json(&payload)
             .send()
             .await
-            .map_err(|e| format!("Connection failure during refresh token {e}"))?;
+            .map_err(|e| format!("Connection failure during refresh token: {e}"))?;
 
         Self::parse_response(resp, "Refresh failure").await
+    }
+
+    pub async fn logout(&self,  refresh_token: String) -> Result<(), String> {
+        let url = self.url("auth/logout");
+        let payload = RefreshTokenRequest { refresh_token };
+
+        let resp = self
+            .http
+            .post(url)
+            .json(&payload)
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during logout: {e}"))?;
+
+        Self::parse_empty_response(resp, "Logout failure").await
     }
 }
