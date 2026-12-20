@@ -14,8 +14,9 @@
 [![Java](https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.x-brightgreen?style=for-the-badge&logo=spring&logoColor=white)](https://spring.io/projects/spring-boot)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Flyway](https://img.shields.io/badge/Flyway-Migrations-CC0200?style=for-the-badge&logo=flyway&logoColor=white)](https://flywaydb.org/)
 [![WebSocket](https://img.shields.io/badge/WebSocket-Raw-010101?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API)
-[![LiveKit](https://img.shields.io/badge/LiveKit-WebRTC-1F8EF1?style=for-the-badge)](https://livekit.io/)
+[![LiveKit](https://img.shields.io/badge/LiveKit-Roadmap-1F8EF1?style=for-the-badge)](https://livekit.io/)
 [![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
 [![Rust](https://img.shields.io/badge/Rust-Client-DEA584?style=for-the-badge&logo=rust&logoColor=black)](https://www.rust-lang.org/)
 
@@ -25,8 +26,8 @@
 
 | Component | Status | Stack | Description |
 |-----------|--------|-------|-------------|
-| **Backend API** | Ready | Java 21, Spring Boot, PostgreSQL, WebSocket, LiveKit | REST API, JWT + refresh token auth, servers/channels, paginated messages, raw WS events, and WebRTC rooms |
-| **Desktop Client** | In Progress | Rust, Iced | Native desktop client for chat, presence, voice, video, and screen sharing |
+| **Backend API** | Ready | Java 21, Spring Boot 4.2, PostgreSQL, Flyway, WebSocket | REST API, JWT + refresh token auth, SQL migrations, servers/channels, paginated messages, and raw WS events |
+| **Desktop Client** | In Progress | Rust, Iced | Native desktop client for chat, presence, and future voice/video/screen-sharing rooms |
 
 ## Features
 
@@ -36,11 +37,12 @@
 - Channel creation, listing, updating, and deletion within servers
 - Paginated channel messaging (`size = 50` default), editing, and deletion
 - Real-time messaging and presence over raw WebSocket (no STOMP)
-- Voice, video, and screen-sharing rooms powered by LiveKit (WebRTC)
+- Versioned PostgreSQL schema migrations with Flyway
+- Voice, video, and screen-sharing rooms via LiveKit (planned / not yet configured)
 
 ## Architecture
 
-The backend exposes a REST API for authentication, user profiles, servers, channels, and message history, paired with a **raw WebSocket** layer for low-overhead real-time events without STOMP framing. Voice, video, and screen sharing are handled via LiveKit, with PostgreSQL storing users, refresh tokens, servers, channels, memberships, and messages.
+The backend exposes a REST API for authentication, user profiles, servers, channels, and message history, paired with a **raw WebSocket** layer for low-overhead real-time events without STOMP framing. PostgreSQL stores users, refresh tokens, servers, channels, memberships, and messages, with schema changes managed via Flyway migrations. LiveKit (WebRTC) is planned for future voice, video, and screen-sharing support.
 
 ## API Endpoints
 
@@ -134,7 +136,7 @@ Use `POST /auth/refresh` to renew tokens and `POST /auth/logout` to revoke the r
 
 - Java 21
 - Maven (or `./mvnw`)
-- PostgreSQL
+- PostgreSQL (with Flyway migrations in `src/main/resources/db/migration`)
 
 ### Environment Variables
 
@@ -163,6 +165,8 @@ jwt.refresh.expiration=604800000
 ```
 
 ### Run the Backend
+
+Flyway migrations are applied automatically on startup (when configured to do so):
 
 ```bash
 ./mvnw spring-boot:run
