@@ -1,5 +1,8 @@
 pub mod auth;
 
+use std::fmt::format;
+use std::task::Context;
+use iced::futures::future::ok;
 use reqwest::{Client, Response};
 use serde::de::DeserializeOwned;
 
@@ -24,10 +27,7 @@ impl ApiClient {
         format!("{}/{}", self.base_url, path)
     }
 
-    pub(crate) async fn parse_response<T: DeserializeOwned>(
-        resp: Response,
-        context: &str,
-    ) -> Result<T, String> {
+    pub(crate) async fn parse_response<T: DeserializeOwned>(resp: Response, context: &str) -> Result<T, String> {
         if !resp.status().is_success() {
             let status = resp.status();
             let body = resp.text().await.unwrap_or_default();
@@ -37,5 +37,21 @@ impl ApiClient {
         resp.json::<T>()
             .await
             .map_err(|e| format!("Invalid JSON in {context}: {e}"))
+    }
+}
+
+pub(crate) async fn parse_empty_response(resp: Response, context: &str) -> Result<(), String> {
+    let status = resp.status();
+    if status.is_success() {
+        return Ok(());
+    }
+
+    let body = resp.text().await.unwrap_or_default();
+    let body = body.trim();
+
+    if body.is_empty() {
+        Err(format!("{context}: {status}"))
+    } else {
+        Err(format!("{context}: {status} - {body}"))
     }
 }
