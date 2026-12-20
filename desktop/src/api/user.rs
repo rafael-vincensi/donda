@@ -1,4 +1,3 @@
-use std::fmt::format;
 use uuid::Uuid;
 use crate::api::ApiClient;
 use crate::user::model::{UpdateUserRequest, UserResponse};
@@ -49,8 +48,8 @@ impl ApiClient {
             .authed(self.http.get(url))
             .send()
             .await
-            .map_err(|e| format!("Connection failure during finding: {e}"))?;
+            .map_err(|e| format!("Connection failure during finding actual profile: {e}"))?;
 
-        Self::parse_response(resp, "Find failure").await
+        Self::parse_response(resp, "Find actual profile failure").await
     }
 }
