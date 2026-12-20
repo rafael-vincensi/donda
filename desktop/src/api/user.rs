@@ -1,3 +1,5 @@
+use std::fmt::format;
+use uuid::Uuid;
 use crate::api::ApiClient;
 use crate::user::model::{UpdateUserRequest, UserResponse};
 
@@ -15,5 +17,16 @@ impl ApiClient {
 
         Self::parse_response(resp, "Update failure").await
     }
-    
+
+    pub async fn find_user_by_id(&self, id: Uuid) -> Result<UserResponse, String> {
+        let url = self.url(&format!("users/{id}"));
+
+        let resp = self
+            .authed(self.http.get(url))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during finding: {e}"))?;
+
+        Self::parse_response(resp, "Find failure").await
+    }
 }
