@@ -1,8 +1,6 @@
 pub mod auth;
+pub mod user;
 
-use std::fmt::format;
-use std::task::Context;
-use iced::futures::future::ok;
 use reqwest::{Client, Response};
 use serde::de::DeserializeOwned;
 
@@ -12,6 +10,7 @@ const BASE_URL: &str = "http://localhost:8080";
 pub struct ApiClient {
     pub(crate) base_url: String,
     pub(crate) http: Client,
+    token: Option<String>
 }
 
 impl ApiClient {
@@ -19,6 +18,14 @@ impl ApiClient {
         Self {
             base_url: BASE_URL.trim_end_matches('/').to_string(),
             http: Client::new(),
+            token: None,
+        }
+    }
+
+    pub(crate) fn authed(&self, req: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+        match &self.token {
+            Some(t) => req.bearer_auth(t),
+            None => req
         }
     }
 
