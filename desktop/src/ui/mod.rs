@@ -1,6 +1,6 @@
 use iced::Task;
 use crate::api::ApiClient;
-use crate::auth::LoginResponse;
+use crate::auth::{LoginResponse};
 use crate::user::model::UserResponse;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -75,3 +75,55 @@ impl App {
             Task::none(),
         )
     }
+
+    pub fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::SwitchScreen(screen) => {
+                self.screen = screen;
+                self.error = None;
+                self.info = None;
+                Task::none()
+            }
+            Message::LoginEmailChanged(v) => {
+                self.login_email = v;
+                Task::none()
+            }
+            Message::LoginPasswordChanged(v) => {
+                self.login_password = v;
+                Task::none()
+            }
+            Message::ToggleLoginPassword => {
+                self.show_login_password = !self.show_login_password;
+                Task::none()
+            }
+            Message::SubmitLogin => self.submit_login(),
+            Message::LoginFinished(res) => self.finish_login(res),
+            Message::MeFinished(res) => self.finish_me(res),
+
+            Message::RegUsernameChanged(v) => {
+                self.reg_username = v;
+                Task::none()
+            }
+            Message::RegNameChanged(v) => {
+                self.reg_name = v;
+                Task::none()
+            }
+            Message::RegEmailChanged(v) => {
+                self.reg_email = v;
+                Task::none()
+            }
+            Message::RegPasswordChanged(v) => {
+                self.reg_password = v;
+                Task::none()
+            }
+            Message::ToggleRegPassword => {
+                self.show_reg_password = !self.show_reg_password;
+                Task::none()
+            }
+            Message::SubmitRegister => self.submit_register(),
+            Message::RegisterFinished(res) => self.finish_register(res),
+
+            Message::Logout => self.logout(),
+        }
+    }
+}
