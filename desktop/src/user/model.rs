@@ -10,11 +10,17 @@ pub struct CreateUserRequest {
 }
 
 #[derive(Deserialize, Clone)]
-#[serde(rename_all = "camelCase")]
 pub struct UserResponse {
     pub id: Uuid,
     pub username: String,
     pub name: String,
     pub email: String,
+    pub bio: Option<String>
+}
+
+#[derive(Serialize, Clone)]
+pub struct UpdateUserRequest {
+    pub username: Option<String>,
+    pub name: Option<String>,
     pub bio: Option<String>
 }
