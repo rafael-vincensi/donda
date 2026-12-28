@@ -32,3 +32,10 @@ pub struct ServerMemberResponse {
     pub server_role: ServerRole,
     pub joined_at: DateTime<Utc>,
 }
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum ServerRole {
+    Owner,
+    Member,
+}
