@@ -1,7 +1,11 @@
-use iced::Task;
 use crate::api::ApiClient;
-use crate::auth::{LoginResponse};
+use crate::auth::LoginResponse;
 use crate::user::model::UserResponse;
+use iced::window;
+use iced::Task;
+
+pub mod home;
+pub mod login;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum AuthScreen {
@@ -50,9 +54,18 @@ pub enum Message {
 
     MeFinished(Result<UserResponse, String>),
     Logout,
+
+    WindowMinimize,
+    WindowToggleMaximize,
+    WindowMaximizeToggled(bool),
+    WindowClose,
 }
 
 impl App {
+    pub fn view(&self) -> iced::Element<'_, Message> {
+        login::view(self)
+    }
+
     pub fn new() -> (Self, Task<Message>) {
         (
             Self {
@@ -124,6 +137,20 @@ impl App {
             Message::RegisterFinished(res) => self.finish_register(res),
 
             Message::Logout => self.logout(),
+
+            Message::WindowMinimize => window::oldest()
+                .and_then(|id| window::minimize(id, true)),
+
+            Message::WindowToggleMaximize => window::oldest().then(|id| match id {
+                Some(id) => window::is_maximized(id)
+                    .then(move |is_max| window::maximize(id, !is_max)),
+                None => Task::none(),
+            }),
+            
+            Message::WindowMaximizeToggled(_) => Task::none(),
+
+            Message::WindowClose => window::oldest()
+                .and_then(window::close),
         }
     }
 
@@ -141,7 +168,7 @@ impl App {
 
         Task::perform(
             async move { api.login(email, password).await },
-            Message::LoginFinished
+            Message::LoginFinished,
         )
     }
 
@@ -152,7 +179,6 @@ impl App {
                 self.error = Some(err);
                 Task::none()
             }
-
             Ok(tokens) => {
                 self.api.set_token(Some(tokens.token));
                 self.refresh_token = Some(tokens.refresh_token);
@@ -185,9 +211,7 @@ impl App {
         let api = self.api.clone();
 
         Task::perform(
-            async move {
-                api.register(username, name, email, password).await
-            },
+            async move { api.register(username, name, email, password).await },
             Message::RegisterFinished,
         )
     }
@@ -200,10 +224,12 @@ impl App {
                 self.error = Some(err);
                 Task::none()
             }
-
             Ok(user) => {
                 self.reg_password.clear();
-                self.info = Some(format!("Account created for {}! Log in to continue.", user.username));
+                self.info = Some(format!(
+                    "Account created for {}! Log in to continue.",
+                    user.username
+                ));
                 self.screen = AuthScreen::Login;
                 self.login_email = user.email;
                 self.login_password.clear();
