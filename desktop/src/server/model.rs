@@ -6,7 +6,7 @@ pub struct CreateServerRequest{
     pub name: String,
 }
 
-#[derive(zDeserialize, Clone)]
+#[derive(Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct ServerResponse {
     pub id: Uuid,
@@ -16,3 +16,9 @@ pub struct ServerResponse {
     pub members_count: i64,
     pub max_members: i32,
 }
+
+#[derive(Deserialize, Clone)]
+pub struct UpdateServerRequest {
+    pub name: String
+}
+
