@@ -162,4 +162,82 @@ impl App {
             }
         }
     }
+
+    fn submit_register(&mut self) -> Task<Message> {
+        if self.loading {
+            return Task::none();
+        }
+
+        let username = self.reg_username.trim().to_string();
+        let name = self.reg_name.trim().to_string();
+        let email = self.reg_email.trim().to_string();
+        let password = self.reg_password.clone();
+
+        if username.is_empty() || name.is_empty() || email.is_empty() || password.is_empty() {
+            self.error = Some("Fill in all the registration fields.".to_string());
+            return Task::none();
+        }
+
+        self.loading = true;
+        self.error = None;
+        self.info = None;
+
+        let api = self.api.clone();
+
+        Task::perform(
+            async move {
+                api.register(username, name, email, password).await
+            },
+            Message::RegisterFinished,
+        )
+    }
+
+    fn finish_register(&mut self, res: Result<UserResponse, String>) -> Task<Message> {
+        self.loading = false;
+
+        match res {
+            Err(err) => {
+                self.error = Some(err);
+                Task::none()
+            }
+
+            Ok(user) => {
+                self.reg_password.clear();
+                self.info = Some(format!("Account created for {}! Log in to continue.", user.username));
+                self.screen = AuthScreen::Login;
+                self.login_email = user.email;
+                self.login_password.clear();
+                Task::none()
+            }
+        }
+    }
+
+    fn finish_me(&mut self, res: Result<UserResponse, String>) -> Task<Message> {
+        self.loading = false;
+
+        match res {
+            Err(err) => {
+                self.error = Some(err);
+                Task::none()
+            }
+            Ok(user) => {
+                self.login_password.clear();
+                self.current_user = Some(user);
+                self.info = Some("Session started successfully.".to_string());
+                Task::none()
+            }
+        }
+    }
+
+    fn logout(&mut self) -> Task<Message> {
+        self.api.set_token(None);
+        self.refresh_token = None;
+        self.current_user = None;
+        self.login_password.clear();
+        self.reg_password.clear();
+        self.error = None;
+        self.info = Some("You have signed out of the account.".to_string());
+        self.screen = AuthScreen::Login;
+        Task::none()
+    }
 }
