@@ -1,13 +1,13 @@
 use serde::{Deserialize, Serialize};
-use chrono::{DateTime, Utc};
 use uuid::Uuid;
+use chrono::{DateTime, Utc};
 
 #[derive(Serialize, Clone)]
 pub struct CreateServerRequest{
     pub name: String,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct ServerResponse {
     pub id: Uuid,
@@ -23,7 +23,7 @@ pub struct UpdateServerRequest {
     pub name: String
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ServerMemberResponse {
     pub user_id: Uuid,
@@ -33,7 +33,7 @@ pub struct ServerMemberResponse {
     pub joined_at: DateTime<Utc>,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ServerRole {
     Owner,
