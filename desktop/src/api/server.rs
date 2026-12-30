@@ -1,3 +1,4 @@
+use tokio::net::tcp::ReuniteError;
 use crate::api::ApiClient;
 use crate::server::CreateServerRequest;
 use crate::server::model::ServerResponse;
@@ -16,4 +17,15 @@ impl ApiClient {
         Self::parse_response(resp, "Create server failure").await
     }
 
+    pub async fn find_by_code(&self, invite_code: String) -> Result<ServerResponse, String> {
+        let url = self.url("servers/{invite_code}");
+         let resp = self
+             .authed(self.http.post(url))
+             .send()
+             .await
+             .map_err(|e| format!("Connection failure during updating server: {e}"))?;
+
+        Self::parse_response(resp, "Update server failure").await
+
+    }
 }
