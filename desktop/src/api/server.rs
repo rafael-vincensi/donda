@@ -1,4 +1,3 @@
-use tokio::net::tcp::ReuniteError;
 use uuid::Uuid;
 use crate::api::ApiClient;
 use crate::server::CreateServerRequest;
@@ -52,6 +51,18 @@ impl ApiClient {
             .map_err(|e| format!("Connection failure during server update: {e}"))?;
 
         Self::parse_response(resp, "Update server failure").await
+    }
+
+    pub async fn leave_server(&self, server_id: Uuid) -> Result<(), String> {
+        let url = self.url(&format!("servers/{server_id}/leave"));
+
+        let resp = self
+            .authed(self.http.delete(url))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during leave server: {e}"))?;
+
+        Self::parse_response(resp, "Leave server failure").await
     }
 }
 
