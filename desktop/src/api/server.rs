@@ -1,3 +1,4 @@
+use std::fmt::format;
 use uuid::Uuid;
 use crate::api::ApiClient;
 use crate::server::CreateServerRequest;
@@ -88,5 +89,18 @@ impl ApiClient {
 
         Self::parse_response(resp, "List members failure").await
     }
+
+    pub async fn list_servers(&self) -> Result<Vec<ServerResponse>, String> {
+        let url = self.url("servers/me");
+
+        let resp = self
+            .authed(self.http.get(url))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during list servers: {e}"))?;
+
+        Self::parse_response(resp, "List servers failure").await
+    }
+
 }
 
