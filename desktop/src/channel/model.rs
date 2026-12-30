@@ -13,3 +13,8 @@ pub enum ChannelType {
     Voice,
     Text,
 }
+
+#[derive(Serialize, Deserialize, Clone)]
+pub struct UpdateChannelRequest {
+    pub name: String
+}
