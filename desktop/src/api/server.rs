@@ -102,5 +102,16 @@ impl ApiClient {
         Self::parse_response(resp, "List servers failure").await
     }
 
+    pub async fn delete_server(&self, server_id: Uuid) -> Result<(), String> {
+        let url = self.url(&format!("servers/{server_id}"));
+
+        let resp = self
+            .authed(self.http.delete(url))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during delete server: {e}"))?;
+
+        Self::parse_response(resp, "Delete server failure").await
+    }
 }
 
