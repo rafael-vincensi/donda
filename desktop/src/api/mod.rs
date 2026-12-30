@@ -1,6 +1,7 @@
 pub mod auth;
 pub mod user;
 pub mod server;
+pub mod channel;
 
 use reqwest::{Client, Response};
 use serde::de::DeserializeOwned;

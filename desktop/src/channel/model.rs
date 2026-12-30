@@ -1,4 +1,6 @@
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 #[derive(Serialize, Clone)]
 pub struct CreateChannelRequest {
@@ -18,7 +20,6 @@ pub enum ChannelType {
 pub struct UpdateChannelRequest {
     pub name: String
 }
-
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
