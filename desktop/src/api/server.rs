@@ -1,4 +1,3 @@
-use std::fmt::format;
 use uuid::Uuid;
 use crate::api::ApiClient;
 use crate::server::CreateServerRequest;
@@ -46,7 +45,7 @@ impl ApiClient {
         let payload = UpdateServerRequest { name };
 
         let resp = self
-            .authed(self.http.patch(url)).json(&payload)
+            .authed(self.http.patch(url).json(&payload))
             .send()
             .await
             .map_err(|e| format!("Connection failure during server update: {e}"))?;
