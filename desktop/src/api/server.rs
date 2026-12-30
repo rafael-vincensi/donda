@@ -64,5 +64,17 @@ impl ApiClient {
 
         Self::parse_response(resp, "Leave server failure").await
     }
+
+    pub async fn kick_member(&self, server_id: Uuid, target_id: Uuid) -> Result<(), String> {
+        let url = self.url(&format!("servers/{server_id}/kick/{target_id}"));
+
+        let resp = self
+            .authed(self.http.delete(url))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during kick member: {e}"))?;
+
+        Self::parse_response(resp, "Kick member failure").await
+    }
 }
 
