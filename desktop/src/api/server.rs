@@ -76,5 +76,17 @@ impl ApiClient {
 
         Self::parse_response(resp, "Kick member failure").await
     }
+
+    pub async fn list_members(&self, server_id: Uuid) -> Result<Vec<ServerMemberResponse>, String> {
+        let url = self.url(&format!("servers/{server_id}/members"));
+
+        let resp = self
+            .authed(self.http.get(url))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during list members: {e}"))?;
+
+        Self::parse_response(resp, "List members failure").await
+    }
 }
 
