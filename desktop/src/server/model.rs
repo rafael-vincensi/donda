@@ -16,9 +16,10 @@ pub struct ServerResponse {
     pub owner_id: Uuid,
     pub members_count: i64,
     pub max_members: i32,
+    pub created_at: DateTime<Utc>
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone)]
 pub struct UpdateServerRequest {
     pub name: String
 }
@@ -35,6 +36,7 @@ pub struct ServerMemberResponse {
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[serde(rename = "role")]
 pub enum ServerRole {
     Owner,
     Member,
