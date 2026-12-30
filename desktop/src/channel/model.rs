@@ -18,3 +18,14 @@ pub enum ChannelType {
 pub struct UpdateChannelRequest {
     pub name: String
 }
+
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChannelResponse {
+    pub user_id: Uuid,
+    pub name: String,
+    pub channel_type: ChannelType,
+    pub server_id: Uuid,
+    pub created_at: DateTime<Utc>,
+}
