@@ -1,7 +1,8 @@
 use tokio::net::tcp::ReuniteError;
+use uuid::Uuid;
 use crate::api::ApiClient;
 use crate::server::CreateServerRequest;
-use crate::server::model::{ServerMemberResponse, ServerResponse};
+use crate::server::model::{ServerMemberResponse, ServerResponse, UpdateServerRequest};
 
 impl ApiClient {
     pub async fn create_server(&self, name: String) -> Result<ServerResponse, String> {
@@ -18,7 +19,7 @@ impl ApiClient {
     }
 
     pub async fn find_by_code(&self, invite_code: String) -> Result<ServerResponse, String> {
-        let url = self.url("servers/{invite_code}");
+        let url = self.url(&format!("servers/{invite_code}"));
         let resp = self
              .authed(self.http.get(url))
              .send()
@@ -39,4 +40,18 @@ impl ApiClient {
 
         Self::parse_response(resp, "Join server failure").await
     }
+
+    pub async fn update_server(&self, server_id: Uuid, name: String) -> Result<ServerResponse, String> {
+        let url = self.url(&format!("servers/{server_id}"));
+        let payload = UpdateServerRequest { name };
+
+        let resp = self
+            .authed(self.http.patch(url)).json(&payload)
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during server update: {e}"))?;
+
+        Self::parse_response(resp, "Update server failure").await
+    }
 }
+
