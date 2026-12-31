@@ -1,13 +1,18 @@
 package com.rafaelvincensi.backend.user;
 
+import com.rafaelvincensi.backend.config.cloudinary.CloudinaryService;
+import com.rafaelvincensi.backend.config.cloudinary.UploadResult;
 import com.rafaelvincensi.backend.exception.ConflictException;
+import com.rafaelvincensi.backend.exception.InvalidImageException;
 import com.rafaelvincensi.backend.exception.NotFoundException;
 import com.rafaelvincensi.backend.user.dto.CreateUserRequestDTO;
 import com.rafaelvincensi.backend.user.dto.UpdateUserRequestDTO;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -16,10 +21,12 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CloudinaryService cloudinaryService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, CloudinaryService cloudinaryService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.cloudinaryService = cloudinaryService;
     }
 
     @Transactional
@@ -48,7 +55,7 @@ public class UserService {
     }
 
     @Transactional
-    public User updateUserProfile(UpdateUserRequestDTO request, UUID userId) {
+    public User updateUserProfile(UpdateUserRequestDTO request, UUID userId, MultipartFile file) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
 
@@ -60,6 +67,11 @@ public class UserService {
                         }
                     });
             user.setUsername(request.username());
+        }
+
+        if (file != null && !file.isEmpty()){
+            UploadResult newAvatar = cloudinaryService.upload(file, "avatars", user.getId());
+            user.setAvatarUrl(newAvatar.url());
         }
 
         if (request.name() != null && !request.name().isBlank()) {
