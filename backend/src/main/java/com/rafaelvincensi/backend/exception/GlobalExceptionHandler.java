@@ -1,7 +1,6 @@
 package com.rafaelvincensi.backend.exception;
 
 import com.rafaelvincensi.backend.exception.dto.ErrorDetails;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -110,4 +109,12 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(errorDetails);
     }
+
+    @ExceptionHandler(CloudinaryException.class)
+    public ResponseEntity<ErrorDetails> handleCloudinaryException(CloudinaryException ex){
+        var errorDetails = new ErrorDetails(HttpStatus.BAD_GATEWAY.value(), ex.getMessage(), LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(errorDetails);
+    }
+
 }
