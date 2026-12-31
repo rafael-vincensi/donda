@@ -1,7 +1,7 @@
 use uuid::Uuid;
 use crate::api::ApiClient;
 use crate::channel::CreateChannelRequest;
-use crate::channel::model::{ChannelResponse, ChannelType};
+use crate::channel::model::{ChannelResponse, ChannelType, UpdateChannelRequest};
 
 impl ApiClient {
     pub async fn create_channel(&self, server_id: Uuid, name: String, channel_type: ChannelType) -> Result<ChannelResponse, String> {
@@ -27,5 +27,18 @@ impl ApiClient {
             .map_err(|e| format!("Connection failure during get channels list: {e}"))?;
 
         Self::parse_response(resp, "List channels failure").await
+    }
+
+    pub async fn update_channel(&self, channel_id: Uuid, server_id: Uuid, name: String) -> Result<ChannelResponse, String> {
+        let url = self.url(&format!("servers/{server_id}/channels/{channel_id}"));
+        let payload = UpdateChannelRequest { name };
+
+        let resp = self
+            .authed(self.http.post(url).json(&payload))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during update: {e}"))?;
+
+        Self::parse_response(resp, "Update channel failure").await
     }
 }
