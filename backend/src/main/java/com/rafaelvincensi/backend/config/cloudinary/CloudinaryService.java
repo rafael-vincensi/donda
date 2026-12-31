@@ -5,11 +5,13 @@ import com.cloudinary.utils.ObjectUtils;
 import com.rafaelvincensi.backend.exception.CloudinaryException;
 import com.rafaelvincensi.backend.exception.InvalidFormatImageException;
 import com.rafaelvincensi.backend.exception.InvalidImageException;
+import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.Map;
 
+@Service
 public class CloudinaryService {
 
     private final Cloudinary cloudinary;
@@ -32,11 +34,22 @@ public class CloudinaryService {
             return new UploadResult((String) result.get("secure_url"), (String) result.get("public_id"));
 
         } catch (IOException e) {
-            throw new CloudinaryException("Failed to send image!");
+            throw new CloudinaryException("Failed to send image!", e);
         }
     }
 
-    public void validateImage(MultipartFile file){
+    public void deleteImage(String publicId){
+        if (publicId == null || publicId.isBlank()){
+            return;
+        }
+        try {
+            cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
+        } catch (IOException e) {
+            throw new CloudinaryException("Failed to delete image!", e);
+        }
+    }
+
+    private void validateImage(MultipartFile file){
         if (file == null || file.isEmpty()) {
             throw new InvalidImageException("File cannot be empty!");
         }
@@ -46,5 +59,4 @@ public class CloudinaryService {
             throw new InvalidFormatImageException("File must be an image!");
         }
     }
-
 }
