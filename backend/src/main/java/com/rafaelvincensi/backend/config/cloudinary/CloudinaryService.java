@@ -1,9 +1,14 @@
 package com.rafaelvincensi.backend.config.cloudinary;
 
 import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
+import com.rafaelvincensi.backend.exception.CloudinaryException;
 import com.rafaelvincensi.backend.exception.InvalidFormatImageException;
 import com.rafaelvincensi.backend.exception.InvalidImageException;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.Map;
 
 public class CloudinaryService {
 
@@ -11,6 +16,24 @@ public class CloudinaryService {
 
     public CloudinaryService(Cloudinary cloudinary) {
         this.cloudinary = cloudinary;
+    }
+
+    public UploadResult upload(MultipartFile file, String folder){
+        validateImage(file);
+
+        try {
+            Map<?, ?> result = cloudinary.uploader().upload(
+                    file.getBytes(),
+                    ObjectUtils.asMap(
+                            "asset_folder", folder,
+                            "resource_type", "image"
+                    )
+            );
+            return new UploadResult((String) result.get("secure_url"), (String) result.get("public_id"));
+
+        } catch (IOException e) {
+            throw new CloudinaryException("Failed to send image!");
+        }
     }
 
     public void validateImage(MultipartFile file){
