@@ -41,4 +41,16 @@ impl ApiClient {
 
         Self::parse_response(resp, "Update channel failure").await
     }
+
+    pub async fn delete_channel(&self, server_id: Uuid, channel_id: Uuid) -> Result<(), String> {
+        let url = self.url(&format!("servers/{server_id}/channels/{channel_id}"));
+
+        let resp = self
+            .authed(self.http.delete(url))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during delete: {e}"))?;
+
+        Self::parse_response(resp, "Delete channel failure").await
+    }
 }
