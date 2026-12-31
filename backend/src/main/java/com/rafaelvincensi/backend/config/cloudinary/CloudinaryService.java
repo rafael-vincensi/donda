@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class CloudinaryService {
@@ -20,32 +21,33 @@ public class CloudinaryService {
         this.cloudinary = cloudinary;
     }
 
-    public UploadResult upload(MultipartFile file, String folder){
+    public UploadResult upload(MultipartFile file, String folder, UUID userId){
         validateImage(file);
+
+        String normalizedFolder;
+        if (folder == null || folder.isBlank()) {
+            normalizedFolder = "avatars";
+        } else {
+            normalizedFolder = folder;
+        }
+
+        String publicId = normalizedFolder + "/user_" + userId;
 
         try {
             Map<?, ?> result = cloudinary.uploader().upload(
                     file.getBytes(),
                     ObjectUtils.asMap(
-                            "asset_folder", folder,
-                            "resource_type", "image"
+                            "public_id", publicId,
+                            "asset_folder", normalizedFolder,
+                            "resource_type", "image",
+                            "overwrite", true,
+                            "invalidate", true
                     )
             );
             return new UploadResult((String) result.get("secure_url"), (String) result.get("public_id"));
 
         } catch (IOException e) {
             throw new CloudinaryException("Failed to send image!", e);
-        }
-    }
-
-    public void deleteImage(String publicId){
-        if (publicId == null || publicId.isBlank()){
-            return;
-        }
-        try {
-            cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
-        } catch (IOException e) {
-            throw new CloudinaryException("Failed to delete image!", e);
         }
     }
 
