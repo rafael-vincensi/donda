@@ -4,3 +4,8 @@ use serde::{Deserialize, Serialize};
 pub struct SendMessage {
     pub content: String,
 }
+
+#[derive(Serialize, Deserialize, Clone)]
+pub struct UpdateMessageRequest {
+    pub content: String
+}
