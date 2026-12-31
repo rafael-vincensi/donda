@@ -17,7 +17,15 @@ impl ApiClient {
         Self::parse_response(resp, "Create channel failure").await
     }
 
+    pub async fn list_channels(&self, server_id: Uuid) -> Result<Vec<ChannelResponse>, String> {
+        let url = self.url(&format!("servers/{server_id}/channels"));
 
+        let resp = self
+            .authed(self.http.get(url))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure during get channels list: {e}"))?;
 
-
+        Self::parse_response(resp, "List channels failure").await
+    }
 }
