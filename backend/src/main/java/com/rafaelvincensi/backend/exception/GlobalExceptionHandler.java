@@ -1,6 +1,7 @@
 package com.rafaelvincensi.backend.exception;
 
 import com.rafaelvincensi.backend.exception.dto.ErrorDetails;
+import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -101,5 +102,12 @@ public class GlobalExceptionHandler {
         var errorDetails = new ErrorDetails(HttpStatus.BAD_REQUEST.value(), ex.getMessage(), LocalDateTime.now());
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDetails);
+    }
+
+    @ExceptionHandler(InvalidFormatImageException.class)
+    public ResponseEntity<ErrorDetails> handleInvalidFormatImageException(InvalidFormatImageException ex){
+        var errorDetails = new ErrorDetails(HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(), ex.getMessage(), LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(errorDetails);
     }
 }
