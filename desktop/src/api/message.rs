@@ -44,7 +44,7 @@ impl ApiClient {
     }
 
     pub async fn delete_message(&self, channel_id: Uuid, message_id: Uuid) -> Result<(), String> {
-        let url = self.url(&format!("channels/{channel_id}/messages/{message_id}"))
+        let url = self.url(&format!("channels/{channel_id}/messages/{message_id}"));
 
         let resp = self
             .authed(self.http.delete(url))
