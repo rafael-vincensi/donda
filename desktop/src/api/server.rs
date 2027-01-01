@@ -40,12 +40,31 @@ impl ApiClient {
         Self::parse_response(resp, "Join server failure").await
     }
 
-    pub async fn update_server(&self, server_id: Uuid, name: String) -> Result<ServerResponse, String> {
+    pub async fn update_server(&self, server_id: Uuid, name: String, icon_file: Option<(String, Vec<u8>, String)>,) -> Result<ServerResponse, String> {
         let url = self.url(&format!("servers/{server_id}"));
         let payload = UpdateServerRequest { name };
 
+        let data_bytes = serde_json::to_vec(&payload)
+            .map_err(|e| format!("Failed to serialize request payload: {e}"))?;
+
+        let data_part = reqwest::multipart::Part::bytes(data_bytes)
+            .file_name("data.json")
+            .mime_str("application/json")
+            .map_err(|e| format!("Invalid data part mime type: {e}"))?;
+
+        let mut form = reqwest::multipart::Form::new().part("data", data_part);
+
+        if let Some((file_name, bytes, mime)) = icon_file {
+            let file_part = reqwest::multipart::Part::bytes(bytes)
+                .file_name(file_name)
+                .mime_str(&mime)
+                .map_err(|e| format!("Invalid file mime type: {e}"))?;
+
+            form = form.part("file", file_part);
+        }
+
         let resp = self
-            .authed(self.http.patch(url).json(&payload))
+            .authed(self.http.patch(url).multipart(form))
             .send()
             .await
             .map_err(|e| format!("Connection failure during server update: {e}"))?;
