@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
@@ -20,8 +21,8 @@ public class UserController {
     }
 
     @PatchMapping()
-    public ResponseEntity<UserResponseDTO> updateUserProfile(@RequestBody @Valid UpdateUserRequestDTO request, @AuthenticationPrincipal User user) {
-        User updateUser = userService.updateUserProfile(request, user.getId());
+    public ResponseEntity<UserResponseDTO> updateUserProfile(@RequestPart("data") @Valid UpdateUserRequestDTO request, @RequestPart(value = "file", required = false) MultipartFile file, @AuthenticationPrincipal User user) {
+        User updateUser = userService.updateUserProfile(request, user.getId(), file);
         var response = UserResponseDTO.fromEntity(updateUser);
 
         return ResponseEntity.ok(response);

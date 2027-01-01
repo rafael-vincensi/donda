@@ -101,5 +101,4 @@ public class UserService {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
     }
-
 }
