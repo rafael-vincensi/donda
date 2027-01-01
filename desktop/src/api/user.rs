@@ -4,12 +4,31 @@ use crate::user::model::{UpdateUserRequest, UserResponse};
 
 impl ApiClient {
 
-    pub async fn update_profile(&self, username: String, name: String, bio: String) -> Result<UserResponse, String> {
+    pub async fn update_profile(&self, username: String, name: String, bio: String, avatar_file: Option<(String, Vec<u8>, String)>) -> Result<UserResponse, String> {
         let url = self.url("users/me");
         let payload = UpdateUserRequest { username: Some(username), name: Some(name), bio: Some(bio) };
 
+        let data_bytes = serde_json::to_vec(&payload)
+            .map_err(|e| format!("Failed to serialize request payload: {e}"))?;
+
+        let data_part = reqwest::multipart::Part::bytes(data_bytes)
+            .file_name("data.json")
+            .mime_str("application/json")
+            .map_err(|e| format!("Invalid data part mime type: {e}"))?;
+
+        let mut form = reqwest::multipart::Form::new().part("data", data_part);
+
+        if let Some((file_name, bytes, mime)) = avatar_file {
+            let file_part = reqwest::multipart::Part::bytes(bytes)
+                .file_name(file_name)
+                .mime_str(&mime)
+                .map_err(|e| format!("Invalid file mime type: {e}"))?;
+
+            form = form.part("file", file_part);
+        }
+
         let resp = self
-            .authed(self.http.patch(url).json(&payload))
+            .authed(self.http.patch(url).multipart(form))
             .send()
             .await
             .map_err(|e| format!("Connection failure during update: {e}"))?;
