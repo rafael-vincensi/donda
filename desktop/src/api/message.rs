@@ -1,6 +1,5 @@
-use std::fmt::format;
 use uuid::Uuid;
-use crate::api::ApiClient;
+use crate::api::{ApiClient, PageResponse};
 use crate::message::{MessageResponse, SendMessage, UpdateMessageRequest};
 
 impl ApiClient {
@@ -29,5 +28,18 @@ impl ApiClient {
             .map_err(|e| format!("Failure during send message: {e}"))?;
 
         Self::parse_response(resp, "Update message failure").await
+    }
+
+    pub async fn list_message(&self, channel_id: Uuid, page: u32, size: u32) -> Result<PageResponse<MessageResponse>, String> {
+        let url = self.url(&format!("/channel/{channel_id}/messages"));
+        let query = Self::page_query(page, size);
+
+        let resp = self
+            .authed(self.http.get(url).query(&query))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure listing messages: {e}"))?;
+
+        Self::parse_response(resp, "List messages failure").await
     }
 }
