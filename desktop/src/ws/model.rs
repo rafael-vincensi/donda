@@ -28,3 +28,9 @@ pub struct WsSendMessageRequest {
     pub message_id: Option<Uuid>,
     pub content: Option<String>,
 }
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct WsResponseMessage {
+    pub r#type: WsOutboundType,
+    pub data: serde_json::Value,
+}
