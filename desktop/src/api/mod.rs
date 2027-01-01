@@ -5,9 +5,22 @@ pub mod channel;
 pub mod message;
 
 use reqwest::{Client, Response};
-use serde::de::DeserializeOwned;
+use serde::{Deserialize, de::DeserializeOwned};
 
 const BASE_URL: &str = "http://localhost:8080";
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PageResponse<T> {
+    pub content: Vec<T>,
+    pub total_elements: u64,
+    pub total_pages: u32,
+    pub number: u32,
+    pub size: u32,
+    pub first: bool,
+    pub last: bool,
+    pub empty: bool,
+}
 
 #[derive(Clone)]
 pub struct ApiClient {
@@ -67,5 +80,9 @@ impl ApiClient {
 
     pub fn set_token(&mut self, token: Option<String>) {
         self.token = token;
+    }
+
+    pub(crate) fn page_query(page: u32, size: u32) -> [(&'static str, u32); 2] {
+        [("page", page), ("size", size)]
     }
 }
