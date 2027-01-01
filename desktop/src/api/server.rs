@@ -81,7 +81,7 @@ impl ApiClient {
             .await
             .map_err(|e| format!("Connection failure during leave server: {e}"))?;
 
-        Self::parse_response(resp, "Leave server failure").await
+        Self::parse_empty_response(resp, "Leave server failure").await
     }
 
     pub async fn kick_member(&self, server_id: Uuid, target_id: Uuid) -> Result<(), String> {
@@ -93,7 +93,7 @@ impl ApiClient {
             .await
             .map_err(|e| format!("Connection failure during kick member: {e}"))?;
 
-        Self::parse_response(resp, "Kick member failure").await
+        Self::parse_empty_response(resp, "Kick member failure").await
     }
 
     pub async fn list_members(&self, server_id: Uuid) -> Result<Vec<ServerMemberResponse>, String> {
@@ -129,7 +129,7 @@ impl ApiClient {
             .await
             .map_err(|e| format!("Connection failure during delete server: {e}"))?;
 
-        Self::parse_response(resp, "Delete server failure").await
+        Self::parse_empty_response(resp, "Delete server failure").await
     }
 }
 
