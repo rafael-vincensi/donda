@@ -22,8 +22,8 @@ public class UserController {
 
     @PatchMapping()
     public ResponseEntity<UserResponseDTO> updateUserProfile(@RequestPart("data") @Valid UpdateUserRequestDTO request, @RequestPart(value = "file", required = false) MultipartFile file, @AuthenticationPrincipal User user) {
-        User updateUser = userService.updateUserProfile(request, user.getId(), file);
-        var response = UserResponseDTO.fromEntity(updateUser);
+        User updatedUser = userService.updateUserProfile(request, user.getId(), file);
+        var response = UserResponseDTO.fromEntity(updatedUser);
 
         return ResponseEntity.ok(response);
     }

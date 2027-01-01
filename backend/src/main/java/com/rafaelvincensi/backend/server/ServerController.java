@@ -106,5 +106,4 @@ public class ServerController {
 
         return ResponseEntity.noContent().build();
     }
-
 }
