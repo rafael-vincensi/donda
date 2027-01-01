@@ -5,7 +5,7 @@ use crate::message::{MessageResponse, SendMessage, UpdateMessageRequest};
 impl ApiClient {
 
     pub async fn send_message(&self, channel_id: Uuid, content: String) -> Result<MessageResponse, String> {
-        let url = self.url(&format!("/channels/{channel_id}/messages"));
+        let url = self.url(&format!("channels/{channel_id}/messages"));
         let payload = SendMessage { content };
 
         let resp = self
@@ -18,7 +18,7 @@ impl ApiClient {
     }
 
     pub async fn update_message(&self, channel_id: Uuid, message_id: Uuid, content: String)  -> Result<MessageResponse, String> {
-        let url = self.url(&format!("/channel/{channel_id}/messages/{message_id}"));
+        let url = self.url(&format!("channel/{channel_id}/messages/{message_id}"));
         let payload = UpdateMessageRequest {content};
 
         let resp = self
@@ -31,7 +31,7 @@ impl ApiClient {
     }
 
     pub async fn list_message(&self, channel_id: Uuid, page: u32, size: u32) -> Result<PageResponse<MessageResponse>, String> {
-        let url = self.url(&format!("/channel/{channel_id}/messages"));
+        let url = self.url(&format!("channel/{channel_id}/messages"));
         let query = Self::page_query(page, size);
 
         let resp = self
@@ -41,5 +41,17 @@ impl ApiClient {
             .map_err(|e| format!("Connection failure listing messages: {e}"))?;
 
         Self::parse_response(resp, "List messages failure").await
+    }
+
+    pub async fn delete_message(&self, channel_id: Uuid, message_id: Uuid) -> Result<(), String> {
+        let url = self.url(&format!("channels/{channel_id}/messages/{message_id}"))
+
+        let resp = self
+            .authed(self.http.delete(url))
+            .send()
+            .await
+            .map_err(|e| format!("Connection failure deleting message: {e}"))?;
+
+        Self::parse_empty_response(resp, "Delete message failure").await
     }
 }
