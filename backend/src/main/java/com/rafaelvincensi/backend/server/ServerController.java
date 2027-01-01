@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -53,8 +54,9 @@ public class ServerController {
     @PatchMapping("/{serverId}")
     public ResponseEntity<ServerResponseDTO> updateServer(@PathVariable UUID serverId,
                                                           @AuthenticationPrincipal User user,
-                                                          @RequestBody @Valid UpdateServerRequestDTO request){
-        Server server = serverService.updateServer(serverId, user.getId(), request);
+                                                          @RequestPart("data") @Valid UpdateServerRequestDTO request,
+                                                          @RequestPart(value = "file", required = false) MultipartFile file){
+        Server server = serverService.updateServer(serverId, user.getId(), request, file);
         var response = ServerResponseDTO.fromEntity(server);
 
         return ResponseEntity.ok(response);

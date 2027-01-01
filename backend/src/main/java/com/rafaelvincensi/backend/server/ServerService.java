@@ -4,6 +4,8 @@ import com.rafaelvincensi.backend.channel.Channel;
 import com.rafaelvincensi.backend.channel.ChannelRepository;
 import com.rafaelvincensi.backend.channel.ChannelService;
 import com.rafaelvincensi.backend.channel.ChannelType;
+import com.rafaelvincensi.backend.config.cloudinary.CloudinaryService;
+import com.rafaelvincensi.backend.config.cloudinary.UploadResult;
 import com.rafaelvincensi.backend.exception.*;
 import com.rafaelvincensi.backend.message.MessageRepository;
 import com.rafaelvincensi.backend.server.dto.CreateServerRequestDTO;
@@ -12,6 +14,7 @@ import com.rafaelvincensi.backend.user.User;
 import com.rafaelvincensi.backend.user.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
 import java.util.List;
@@ -25,13 +28,15 @@ public class ServerService {
     private final ServerMemberRepository serverMemberRepository;
     private final ChannelRepository channelRepository;
     private final MessageRepository messageRepository;
+    private final CloudinaryService cloudinaryService;
 
-    public ServerService(ServerRepository serverRepository, UserService userService, ServerMemberRepository serverMemberRepository, ChannelRepository channelRepository, MessageRepository messageRepository) {
+    public ServerService(ServerRepository serverRepository, UserService userService, ServerMemberRepository serverMemberRepository, ChannelRepository channelRepository, MessageRepository messageRepository, CloudinaryService cloudinaryService) {
         this.serverRepository = serverRepository;
         this.userService = userService;
         this.serverMemberRepository = serverMemberRepository;
         this.channelRepository = channelRepository;
         this.messageRepository = messageRepository;
+        this.cloudinaryService = cloudinaryService;
     }
 
     @Transactional
@@ -74,7 +79,7 @@ public class ServerService {
     }
 
     @Transactional
-    public Server updateServer(UUID serverId, UUID userId, UpdateServerRequestDTO request) {
+    public Server updateServer(UUID serverId, UUID userId, UpdateServerRequestDTO request, MultipartFile file) {
         Server server = findById(serverId);
 
         if (!userId.equals(server.getOwner().getId())) {
@@ -83,6 +88,11 @@ public class ServerService {
 
         if (request.name() != null && !request.name().isBlank()) {
             server.setName(request.name());
+        }
+
+        if (file != null && !file.isEmpty()) {
+            UploadResult newIcon = cloudinaryService.upload(file, "server-icon", server.getId());
+            server.setIconUrl(newIcon.url());
         }
 
         server.setUpdatedAt(Instant.now());
