@@ -1,15 +1,13 @@
 use futures_util::{SinkExt, StreamExt};
 use tokio::sync::mpsc;
-use tokio_tungstenite::{connect_async, tungstenite::{Message, client::IntoClientRequest, http::HeaderValue },
-};
-
+use tokio_tungstenite::{connect_async, tungstenite::{Message, client::IntoClientRequest, http::HeaderValue}};
 use crate::ws::model::{WsResponseMessage, WsSendMessageRequest};
 
 pub struct WsHandle {
     pub tx: mpsc::Sender<WsSendMessageRequest>,
 }
 
-pub async fn connect_ws(url: String, token: Option<String>, mut out_rx: mpsc::Receiver<WsSendMessageRequest>, events_tx: mpsc::Sender<Result<WsResponseMessage, String>>) -> Result<(), String> {
+pub async fn connect_ws(url: String,token: Option<String>, mut out_rx: mpsc::Receiver<WsSendMessageRequest>, events_tx: mpsc::Sender<Result<WsResponseMessage, String>>) -> Result<(), String> {
     let mut req = url
         .into_client_request()
         .map_err(|e| format!("Invalid WS request: {e}"))?;
@@ -30,14 +28,17 @@ pub async fn connect_ws(url: String, token: Option<String>, mut out_rx: mpsc::Re
         tokio::select! {
             outbound = out_rx.recv() => {
                 match outbound {
-                    Some(payload) => {
-                        let json = serde_json::to_string(&payload)
-                            .map_err(|e| format!("WS serialize error: {e}"))?;
-                        write
-                            .send(Message::Text(json.into()))
-                            .await
-                            .map_err(|e| format!("WS send error: {e}"))?;
-                    }
+                    Some(payload) => match serde_json::to_string(&payload) {
+                        Ok(json) => {
+                            if let Err(e) = write.send(Message::Text(json.into())).await {
+                                let _ = events_tx.send(Err(format!("WS send error: {e}"))).await;
+                                break;
+                            }
+                        }
+                        Err(e) => {
+                            let _ = events_tx.send(Err(format!("WS serialize error: {e}"))).await;
+                        }
+                    },
                     None => break,
                 }
             }
