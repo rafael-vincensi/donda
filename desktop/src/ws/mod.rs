@@ -1,23 +1,24 @@
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::{Mutex, mpsc};
+use tokio::sync::mpsc;
 use tokio::time::sleep;
 
 use crate::api::ApiClient;
 use crate::message::model::MessageResponse;
-use crate::ws::client::connect_ws;
-use crate::ws::model::{WsEventType, WsOutboundType, WsResponseMessage, WsSendMessageRequest};
+use crate::ws::client::{connect_ws, WsWireEvent};
+use crate::ws::model::{WsEventType, WsOutboundType, WsSendMessageRequest};
 
 pub mod client;
 pub mod model;
 
 pub struct WsSession {
     pub tx: mpsc::Sender<WsSendMessageRequest>,
-    pub events: mpsc::Receiver<Result<WsResponseMessage, String>>,
+    pub events: mpsc::Receiver<WsWireEvent>,
 }
 
 #[derive(Clone)]
 pub enum WsIncomingEvent {
+    Connected,
     NewMessage(MessageResponse),
     MessageUpdated(serde_json::Value),
     MessageDeleted(serde_json::Value),
@@ -26,35 +27,69 @@ pub enum WsIncomingEvent {
     ProtocolError(String),
 }
 
+pub trait TokenProvider: Send + Sync {
+    fn token(&self) -> Option<String>;
+}
+
+impl TokenProvider for ApiClient {
+    fn token(&self) -> Option<String> {
+        ApiClient::token(self).map(str::to_owned)
+    }
+}
+
 impl WsSession {
     pub fn connect_with_retry(api: &ApiClient) -> Self {
         let url = api.ws_url("ws");
-        let token = api.token().map(str::to_owned);
+        let token_provider: Arc<dyn TokenProvider> = Arc::new(api.clone());
 
-        let (out_tx, out_rx) = mpsc::channel::<WsSendMessageRequest>(32);
-        let (events_tx, events_rx) = mpsc::channel::<Result<WsResponseMessage, String>>(64);
-
-        let rx_shared = Arc::new(Mutex::new(out_rx));
+        let (out_tx, mut out_rx) = mpsc::channel::<WsSendMessageRequest>(32);
+        let (events_tx, events_rx) = mpsc::channel::<WsWireEvent>(64);
         let tx_monitor = out_tx.clone();
 
         tokio::spawn(async move {
             let mut backoff = Duration::from_secs(1);
+            let mut pending: Option<WsSendMessageRequest> = None;
 
             loop {
-                let (cycle_tx, cycle_rx) = mpsc::channel::<WsSendMessageRequest>(32);
-                let rx_for_loop = Arc::clone(&rx_shared);
+                if tx_monitor.is_closed() {
+                    break;
+                }
 
-                let forwarder = tokio::spawn(async move {
-                    let mut guard = rx_for_loop.lock().await;
-                    while let Some(msg) = guard.recv().await {
-                        if cycle_tx.send(msg).await.is_err() {
+                let (cycle_tx, cycle_rx) = mpsc::channel::<WsSendMessageRequest>(32);
+
+                if let Some(msg) = pending.take() {
+                    if cycle_tx.try_send(msg).is_err() {
+                        sleep(backoff).await;
+                        backoff = (backoff * 2).min(Duration::from_secs(15));
+                        continue;
+                    }
+                }
+
+                let token = token_provider.token();
+                let ws_fut = connect_ws(url.clone(), token, cycle_rx, events_tx.clone());
+                tokio::pin!(ws_fut);
+
+                let mut res = Ok(());
+
+                loop {
+                    tokio::select! {
+                        r = &mut ws_fut => {
+                            res = r;
                             break;
                         }
+                        maybe_msg = out_rx.recv() => {
+                            match maybe_msg {
+                                Some(msg) => {
+                                    if let Err(err) = cycle_tx.try_send(msg) {
+                                        pending = Some(err.into_inner());
+                                        break;
+                                    }
+                                }
+                                None => return,
+                            }
+                        }
                     }
-                });
-
-                let res = connect_ws(url.clone(), token.clone(), cycle_rx, events_tx.clone()).await;
-                forwarder.abort();
+                }
 
                 if tx_monitor.is_closed() {
                     break;
@@ -62,7 +97,9 @@ impl WsSession {
 
                 if let Err(err) = res {
                     let _ = events_tx
-                        .send(Err(format!("WS disconnected ({err}), attempting to reconnect...")))
+                        .send(WsWireEvent::Message(Err(format!(
+                            "WS disconnected ({err}), attempting to reconnect..."
+                        ))))
                         .await;
                 }
 
@@ -92,8 +129,9 @@ impl WsSession {
     pub async fn next_event(&mut self) -> Option<WsIncomingEvent> {
         let item = self.events.recv().await?;
         Some(match item {
-            Err(err) => WsIncomingEvent::ProtocolError(err),
-            Ok(msg) => match msg.r#type {
+            WsWireEvent::Connected => WsIncomingEvent::Connected,
+            WsWireEvent::Message(Err(err)) => WsIncomingEvent::ProtocolError(err),
+            WsWireEvent::Message(Ok(msg)) => match msg.r#type {
                 WsOutboundType::NewMessage => match serde_json::from_value::<MessageResponse>(msg.data) {
                     Ok(message) => WsIncomingEvent::NewMessage(message),
                     Err(err) => WsIncomingEvent::ProtocolError(format!("Invalid NEW_MESSAGE: {err}")),
