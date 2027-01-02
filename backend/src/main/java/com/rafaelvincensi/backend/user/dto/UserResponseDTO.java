@@ -9,7 +9,8 @@ public record UserResponseDTO(
         String username,
         String name,
         String email,
-        String bio
+        String bio,
+        String avatarUrl
 ){
     public static UserResponseDTO fromEntity(User user){
        return new UserResponseDTO(
@@ -17,7 +18,8 @@ public record UserResponseDTO(
                user.getUsername(),
                user.getName(),
                user.getEmail(),
-               user.getBio()
+               user.getBio(),
+               user.getAvatarUrl()
        );
     }
 }
