@@ -15,7 +15,10 @@ pub struct UserResponse {
     pub username: String,
     pub name: String,
     pub email: String,
-    pub bio: Option<String>
+    #[serde(default)]
+    pub bio: Option<String>,
+    #[serde(default, alias = "avatarUrl")]
+    pub avatar_url: Option<String>,
 }
 
 #[derive(Serialize, Clone)]
