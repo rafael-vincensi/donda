@@ -17,12 +17,12 @@ impl ApiClient {
         Self::parse_response(resp, "Send message failure").await
     }
 
-    pub async fn update_message(&self, channel_id: Uuid, message_id: Uuid, content: String)  -> Result<MessageResponse, String> {
-        let url = self.url(&format!("channel/{channel_id}/messages/{message_id}"));
-        let payload = UpdateMessageRequest {content};
+    pub async fn update_message(&self, channel_id: Uuid, message_id: Uuid, content: String) -> Result<MessageResponse, String> {
+        let url = self.url(&format!("channels/{channel_id}/messages/{message_id}"));
+        let payload = UpdateMessageRequest { content };
 
         let resp = self
-            .authed(self.http.post(url).json(&payload))
+            .authed(self.http.patch(url).json(&payload))
             .send()
             .await
             .map_err(|e| format!("Failure during send message: {e}"))?;
@@ -31,7 +31,7 @@ impl ApiClient {
     }
 
     pub async fn list_message(&self, channel_id: Uuid, page: u32, size: u32) -> Result<PageResponse<MessageResponse>, String> {
-        let url = self.url(&format!("channel/{channel_id}/messages"));
+        let url = self.url(&format!("channels/{channel_id}/messages"));
         let query = Self::page_query(page, size);
 
         let resp = self
