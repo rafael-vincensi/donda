@@ -4,8 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-iced = { version = "0.14", features = ["tokio", "svg"] }
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "tokio-macros", "sync"] }
+iced = { version = "0.14", features = ["tokio", "svg", "image"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "tokio-macros", "sync", "fs"] }
 reqwest = { version = "0.13", features = ["json", "multipart", "query"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -13,3 +13,4 @@ uuid = { version = "1", features = ["v4", "serde"] }
 chrono = { version = "0.4.46", features = ["serde"] }
 tokio-tungstenite = "0.30.0"
 futures-util = "0.3.34"
+rfd = "0.15"
