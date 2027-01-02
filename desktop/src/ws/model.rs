@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum WsEventType {
     SendMessage,
@@ -10,7 +10,7 @@ pub enum WsEventType {
     Typing,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum WsOutboundType {
     NewMessage,
@@ -20,7 +20,7 @@ pub enum WsOutboundType {
     Error,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WsSendMessageRequest {
     pub r#type: WsEventType,
@@ -29,7 +29,7 @@ pub struct WsSendMessageRequest {
     pub content: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct WsResponseMessage {
     pub r#type: WsOutboundType,
     pub data: serde_json::Value,
