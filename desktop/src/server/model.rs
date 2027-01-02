@@ -16,7 +16,8 @@ pub struct ServerResponse {
     pub owner_id: Uuid,
     pub members_count: i64,
     pub max_members: i32,
-    pub created_at: DateTime<Utc>
+    pub created_at: DateTime<Utc>,
+    pub icon_url: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -24,7 +25,7 @@ pub struct UpdateServerRequest {
     pub name: String
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct ServerMemberResponse {
     pub user_id: Uuid,
