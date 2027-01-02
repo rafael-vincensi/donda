@@ -1,12 +1,13 @@
 use uuid::Uuid;
 use crate::api::ApiClient;
-use crate::channel::CreateChannelRequest;
-use crate::channel::model::{ChannelResponse, ChannelType, UpdateChannelRequest};
+use crate::channel::model::{
+    ChannelResponse, ChannelType, CreateChannelRequest, UpdateChannelRequest,
+};
 
 impl ApiClient {
     pub async fn create_channel(&self, server_id: Uuid, name: String, channel_type: ChannelType) -> Result<ChannelResponse, String> {
         let url = self.url(&format!("servers/{server_id}/channels"));
-        let payload = CreateChannelRequest {name, channel_type };
+        let payload = CreateChannelRequest { name, channel_type };
 
         let resp = self
             .authed(self.http.post(url).json(&payload))
@@ -34,7 +35,7 @@ impl ApiClient {
         let payload = UpdateChannelRequest { name };
 
         let resp = self
-            .authed(self.http.post(url).json(&payload))
+            .authed(self.http.put(url).json(&payload))
             .send()
             .await
             .map_err(|e| format!("Connection failure during update: {e}"))?;

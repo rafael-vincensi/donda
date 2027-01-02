@@ -5,12 +5,11 @@ use uuid::Uuid;
 #[derive(Serialize, Clone)]
 pub struct CreateChannelRequest {
     pub name: String,
-    pub channel_type: ChannelType
+    pub channel_type: ChannelType,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[serde(rename = "type")]
 pub enum ChannelType {
     Voice,
     Text,
@@ -18,14 +17,15 @@ pub enum ChannelType {
 
 #[derive(Serialize, Deserialize, Clone)]
 pub struct UpdateChannelRequest {
-    pub name: String
+    pub name: String,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct ChannelResponse {
-    pub user_id: Uuid,
+    pub id: Uuid,
     pub name: String,
+    #[serde(alias = "type")]
     pub channel_type: ChannelType,
     pub server_id: Uuid,
     pub created_at: DateTime<Utc>,
