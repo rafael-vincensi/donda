@@ -5,7 +5,7 @@ use crate::user::model::{UpdateUserRequest, UserResponse};
 impl ApiClient {
 
     pub async fn update_profile(&self, username: String, name: String, bio: String, avatar_file: Option<(String, Vec<u8>, String)>) -> Result<UserResponse, String> {
-        let url = self.url("users/me");
+        let url = self.url("users");
         let payload = UpdateUserRequest { username: Some(username), name: Some(name), bio: Some(bio) };
 
         let data_bytes = serde_json::to_vec(&payload)
