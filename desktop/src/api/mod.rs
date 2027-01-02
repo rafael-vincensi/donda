@@ -85,4 +85,20 @@ impl ApiClient {
     pub(crate) fn page_query(page: u32, size: u32) -> [(&'static str, u32); 2] {
         [("page", page), ("size", size)]
     }
+
+    pub fn token(&self) -> Option<&str> {
+        self.token.as_deref()
+    }
+
+    pub fn ws_url(&self, path: &str) -> String {
+        let path = path.trim_start_matches('/');
+        let ws_base = if let Some(rest) = self.base_url.strip_prefix("https://") {
+            format!("wss://{rest}")
+        } else if let Some(rest) = self.base_url.strip_prefix("http://") {
+            format!("ws://{rest}")
+        } else {
+            self.base_url.clone()
+        };
+        format!("{ws_base}/{path}")
+    }
 }
