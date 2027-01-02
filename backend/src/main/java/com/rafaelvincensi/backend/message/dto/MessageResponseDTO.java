@@ -10,6 +10,7 @@ public record MessageResponseDTO(
         String content,
         String authorUsername,
         String authorName,
+        String authorAvatar,
         UUID channelId,
         Instant createdAt,
         Instant updatedAt
@@ -20,6 +21,7 @@ public record MessageResponseDTO(
                 message.getContent(),
                 message.getAuthor().getUsername(),
                 message.getAuthor().getName(),
+                message.getAuthor().getAvatarUrl(),
                 message.getChannel().getId(),
                 message.getCreatedAt(),
                 message.getUpdatedAt()
