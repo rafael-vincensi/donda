@@ -12,7 +12,8 @@ public record ServerResponseDTO (
     UUID ownerId,
     long membersCount,
     int maxMembers,
-    Instant createdAt
+    Instant createdAt,
+    String iconUrl
 ){
     public static ServerResponseDTO fromEntity(Server server, long membersCount){
         return new ServerResponseDTO(
@@ -22,7 +23,8 @@ public record ServerResponseDTO (
                 server.getOwner().getId(),
                 membersCount,
                 server.getMaxMembers(),
-                server.getCreatedAt()
+                server.getCreatedAt(),
+                server.getIconUrl()
         );
     }
     public static ServerResponseDTO fromEntity(Server server) {
